@@ -196,4 +196,109 @@ export const ANAS_DAWAH_MEMBERS: RosterPerson[] = [
 ]
 
 export const ANAS_ADMIN_STRUCTURE_INTRO =
-  'The Centre is guided by the Board of Trustees, administered day-to-day by the Management Committee, and served through specialised sub-committees for Da’awah, Ramadan, Zakah, Islamiya education, and finance.'
+  'The Centre is guided by the Board of Trustees, administered day-to-day by the Management Committee, and served through specialised sub-committees for Da’awah, Women in Da’awa, Ramadan, Zakah, Islamiya education, and finance.'
+
+/** Islamiya Governing Board — functions requested by Management Committee. */
+export const ANAS_ISLAMIYA_BOARD = {
+  heading: 'Islamiya Governing Board',
+  intro:
+    'The Islamiya Governing Board is appointed by the Centre’s Management Committee to steward Qur’anic and Islamic learning under ABMIC.',
+  functions: [
+    'Oversight of Education and Curriculum of the Islamiya.',
+    'Mobilising financial resources to support the Centre’s activities.',
+  ],
+  leadershipNote:
+    'Headed by Mukhtar Harun Muhammad, who works to build the academic and moral foundation of the school. The Board comprises six members appointed by AMSSCO Islamic Centre management.',
+}
+
+/** AMSSCO Women in Da’awa — aim and objectives (client WhatsApp / email). */
+export const ANAS_WOMEN_DAWAH = {
+  heroTitle: 'AMSSCO Women in Da’awa',
+  heroSubtitle:
+    'Da’awa, charity, humanitarian assistance, and Islamic welfare — led by Muslim women of the Centre.',
+  aimHeading: 'Aim',
+  aim: 'To promote the teachings and values of Islam through Da’awa, charitable services, humanitarian assistance and Islamic welfare programmes, while fostering compassion, unity, moral development and social responsibility among Muslim women and the wider community.',
+  objectivesHeading: 'Objectives',
+  objectivesIntro: 'The objectives of AMSSCO Women in Da’awa shall be:',
+  objectives: [
+    {
+      title: 'Promotion of Islam',
+      body: 'To propagate the teachings of Islam in accordance with the Qur’an and Sunnah through lectures, seminars, Islamic enlightenment programmes and community outreach.',
+    },
+    {
+      title: 'Charity and humanitarian services',
+      body: 'To provide charitable assistance to the less privileged, including widows, orphans, vulnerable women, indigent families, the elderly and persons with disabilities.',
+    },
+    {
+      title: 'Ramadan feeding programmes',
+      body: 'To organise and support Ramadan feeding initiatives, including Iftar meals, distribution of food items and provision of essential supplies to needy individuals and families.',
+    },
+    {
+      title: 'Islamic welfare',
+      body: 'To provide financial, material and other forms of welfare assistance to deserving members of the Muslim community, particularly during Ramadan, Eid celebrations and other periods of hardship.',
+    },
+    {
+      title: 'Support for orphans and vulnerable children',
+      body: 'To contribute to the education, healthcare, feeding and general wellbeing of orphans and children from disadvantaged backgrounds.',
+    },
+    {
+      title: 'Empowerment of women',
+      body: 'To promote the educational, moral, social and economic development of Muslim women through skills acquisition, vocational training, counselling and other empowerment initiatives.',
+    },
+    {
+      title: 'Islamic education and moral development',
+      body: 'To encourage the study and understanding of the Qur’an, Hadith, Islamic jurisprudence and good moral conduct among women, children and young people.',
+    },
+    {
+      title: 'Healthcare and medical assistance',
+      body: 'To support access to healthcare through medical outreaches, health awareness campaigns and assistance to individuals who cannot afford essential medical treatment.',
+    },
+    {
+      title: 'Community development',
+      body: 'To initiate and support programmes that alleviate poverty, promote social welfare and improve the living conditions of vulnerable communities.',
+    },
+    {
+      title: 'Zakah, Sadaqah and Sadaqah Jariyah',
+      body: 'To encourage and facilitate charitable giving, voluntary donations and sustainable charitable projects in accordance with Islamic principles.',
+    },
+    {
+      title: 'Unity and sisterhood',
+      body: 'To foster cooperation, solidarity and mutual support among Muslim women and Islamic organisations in the pursuit of Da’awa and humanitarian objectives.',
+    },
+    {
+      title: 'Partnership and collaboration',
+      body: 'To collaborate with Islamic organisations, philanthropists, government agencies, community leaders and other relevant institutions to advance the objectives of the organisation.',
+    },
+    {
+      title: 'Emergency relief',
+      body: 'To provide assistance to individuals and families affected by poverty, displacement, disasters, illness and other emergencies.',
+    },
+    {
+      title: 'Accountability in charitable activities',
+      body: 'To promote transparency, integrity and responsible management of donations and other resources entrusted to the organisation for charitable and welfare purposes.',
+    },
+    {
+      title: 'Service to humanity',
+      body: 'To promote kindness, compassion, peaceful coexistence and service to humanity in accordance with Islamic teachings.',
+    },
+  ],
+}
+
+/** Current Waqf assets — client WhatsApp update. */
+export const ANAS_WAQF_ASSETS = {
+  heading: 'Current assets and investments',
+  intro:
+    'The Management Committee reports the following position of the Centre’s Waqf resources:',
+  items: [
+    'About ₦65 million in liquid resources, invested in Shariah-compliant financial assets.',
+    'Two residential flats, which have been rented out.',
+  ],
+}
+
+export const ANAS_WAQF_CONTRIBUTE_NOTE =
+  'Waqf contributions may be made through the Centre’s published bank account, at the office of the Centre, or at the office of the Chief Imam.'
+
+export const ANAS_OFFICE_HOURS = [
+  { label: 'Weekdays', value: '9:00 AM – 3:00 PM' },
+  { label: 'Friday', value: '9:00 AM – 3:00 PM (Jum’uah programmes as announced)' },
+]

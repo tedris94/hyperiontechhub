@@ -5,11 +5,11 @@ import { ANAS_ICMS_NAVIGATION } from './nav'
 /** Static fallback when Payload/DB is unavailable (local without DATABASE_URI). */
 export const ANAS_TENANT: TenantConfig = {
   slug: 'anas-bn-malik',
-  name: 'Anas Bin Malik Islamic School',
+  name: 'Anas Bin Malik Islamic Centre',
   shortName: 'Anas Bin Malik',
-  motto: 'KNOWLEDGE. CHARACTER. QUR’AN.',
-  address: 'AMMSSCO Platinum City, Galadimawa, Abuja',
-  phones: ['08063237993', '09018909640'],
+  motto: 'WORSHIP. KNOWLEDGE. SERVICE.',
+  address: 'AMSSCO Platinum City, Galadimawa, Abuja',
+  phones: ['+234 901 890 9640'],
   email: 'info@anasbnmalik.org',
   logo: '/tenants/anas-bn-malik/logo.png',
   colors: { ...DEFAULT_TENANT_COLORS },
@@ -29,10 +29,10 @@ export const ANAS_TENANT: TenantConfig = {
   },
   bank: {
     bankName: 'Guaranty Trust Bank',
-    accountName: 'Anas Bin Malik Islamic School',
+    accountName: 'Anas Bin Malik Islamic Centre',
     accountNumber: '0123456789',
     transferNote:
-      'Use your full name and donation purpose (e.g. Zakat / Sadaqah) as the transfer narration.',
+      'Use your full name and donation purpose (e.g. Zakah / Sadaqah / Waqf) as the transfer narration.',
   },
   paystackEnabled: false,
 }

@@ -122,15 +122,55 @@ function logoUrl(doc: IcmsTenantDoc): string {
   return fallback
 }
 
+function resolveAnasPublicName(name: string | null | undefined): string {
+  const raw = (name || '').trim()
+  if (!raw || /islamic school/i.test(raw)) return ANAS_TENANT.name
+  return raw
+}
+
+function resolveAnasPhones(phones: string[]): string[] {
+  const preferred = '+234 901 890 9640'
+  const normalized = phones
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => {
+      const digits = p.replace(/\D/g, '')
+      if (digits === '09018909640' || digits === '2349018909640' || digits.endsWith('9018909640')) {
+        return preferred
+      }
+      return p
+    })
+  if (!normalized.some((p) => p.replace(/\D/g, '').endsWith('9018909640'))) {
+    return [preferred, ...normalized]
+  }
+  // Preferred Centre line first
+  return [preferred, ...normalized.filter((p) => p !== preferred)]
+}
+
 export function mapTenantDoc(doc: IcmsTenantDoc): TenantConfig {
   const prayer = resolvePrayerLocation(doc)
+  const isAnas = doc.slug === 'anas-bn-malik'
+  const rawPhones = (doc.phones || []).map((p) => p.number).filter(Boolean) as string[]
+  const name = isAnas ? resolveAnasPublicName(doc.name) : doc.name
+  const phones = isAnas ? resolveAnasPhones(rawPhones) : rawPhones
+  const bankAccountName = isAnas
+    ? /islamic school/i.test(doc.bank?.accountName || '')
+      ? ANAS_TENANT.bank.accountName
+      : doc.bank?.accountName || ANAS_TENANT.bank.accountName
+    : doc.bank?.accountName || ''
+  const bankNote = isAnas
+    ? (doc.bank?.transferNote || '').replace(/\bZakat\b/gi, 'Zakah') || ANAS_TENANT.bank.transferNote
+    : doc.bank?.transferNote || ''
+
   return {
     slug: doc.slug,
-    name: doc.name,
-    shortName: doc.shortName || doc.name,
-    motto: doc.motto || '',
+    name,
+    shortName: doc.shortName || (isAnas ? ANAS_TENANT.shortName : doc.name),
+    motto: isAnas && (!doc.motto || /knowledge\. character\. qur/i.test(doc.motto))
+      ? ANAS_TENANT.motto
+      : doc.motto || '',
     address: doc.address || '',
-    phones: (doc.phones || []).map((p) => p.number).filter(Boolean) as string[],
+    phones,
     email: doc.email || '',
     facebookUrl: doc.facebookUrl?.trim() || undefined,
     instagramUrl: doc.instagramUrl?.trim() || undefined,
@@ -160,9 +200,9 @@ export function mapTenantDoc(doc: IcmsTenantDoc): TenantConfig {
     },
     bank: {
       bankName: doc.bank?.bankName || '',
-      accountName: doc.bank?.accountName || '',
+      accountName: bankAccountName,
       accountNumber: doc.bank?.accountNumber || '',
-      transferNote: doc.bank?.transferNote || '',
+      transferNote: bankNote,
     },
     paystackEnabled: Boolean(doc.paystack?.secretKey?.trim()),
   }
@@ -197,48 +237,55 @@ export function resolvePrayerLocation(doc?: IcmsTenantDoc | null): PrayerLocatio
   return { ...ABUJA_PRAYER_LOCATION }
 }
 
+function fallbackAnasTenantDoc(): IcmsTenantDoc {
+  return {
+    id: 'fallback-anas',
+    name: ANAS_TENANT.name,
+    slug: ANAS_TENANT.slug,
+    shortName: ANAS_TENANT.shortName,
+    motto: ANAS_TENANT.motto,
+    address: ANAS_TENANT.address,
+    phones: ANAS_TENANT.phones.map((number) => ({ number })),
+    email: ANAS_TENANT.email,
+    logo: null,
+    colors: ANAS_TENANT.colors,
+    status: 'active',
+    planTier: 'professional',
+    domainLabel: ANAS_TENANT.domainLabel,
+    uiVariant: ANAS_TENANT.uiVariant,
+    customDomainStatus: ANAS_TENANT.customDomainStatus || 'none',
+    navigation: ANAS_TENANT.navigation,
+    showPublicLogin: ANAS_TENANT.showPublicLogin,
+    prayer: ANAS_TENANT.prayer,
+    bank: ANAS_TENANT.bank,
+  }
+}
+
 export const getTenantBySlug = cache(async (slug: string): Promise<IcmsTenantDoc | null> => {
   if (!isPayloadEnabled()) {
-    if (slug === ANAS_TENANT.slug) {
-      return {
-        id: 'fallback-anas',
-        name: ANAS_TENANT.name,
-        slug: ANAS_TENANT.slug,
-        shortName: ANAS_TENANT.shortName,
-        motto: ANAS_TENANT.motto,
-        address: ANAS_TENANT.address,
-        phones: ANAS_TENANT.phones.map((number) => ({ number })),
-        email: ANAS_TENANT.email,
-        logo: null,
-        colors: ANAS_TENANT.colors,
-        status: 'active',
-        planTier: 'professional',
-        domainLabel: ANAS_TENANT.domainLabel,
-        uiVariant: ANAS_TENANT.uiVariant,
-        customDomainStatus: ANAS_TENANT.customDomainStatus || 'none',
-        navigation: ANAS_TENANT.navigation,
-        showPublicLogin: ANAS_TENANT.showPublicLogin,
-        prayer: ANAS_TENANT.prayer,
-        bank: ANAS_TENANT.bank,
-      }
-    }
-    return null
+    return slug === ANAS_TENANT.slug ? fallbackAnasTenantDoc() : null
   }
 
-  const payload = await getPayloadSingleton()
-  const result = await payload.find({
-    collection: 'icms-tenants',
-    where: {
-      and: [
-        { slug: { equals: slug } },
-        { status: { not_equals: 'suspended' } },
-      ],
-    },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  return (result.docs[0] as IcmsTenantDoc | undefined) || null
+  try {
+    const payload = await getPayloadSingleton()
+    const result = await payload.find({
+      collection: 'icms-tenants',
+      where: {
+        and: [
+          { slug: { equals: slug } },
+          { status: { not_equals: 'suspended' } },
+        ],
+      },
+      limit: 1,
+      depth: 0,
+      overrideAccess: true,
+    })
+    return (result.docs[0] as IcmsTenantDoc | undefined) || null
+  } catch (error) {
+    // DNS/network blips (e.g. ENOTFOUND on Supabase pooler) should not 500 public pages.
+    console.error('[icms] getTenantBySlug failed; using fallback if available', error)
+    return slug === ANAS_TENANT.slug ? fallbackAnasTenantDoc() : null
+  }
 })
 
 export async function getTenantConfig(slug: string): Promise<TenantConfig | null> {

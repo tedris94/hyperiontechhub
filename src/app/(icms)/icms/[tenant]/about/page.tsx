@@ -5,7 +5,11 @@ import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { getPageContent } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
-import { ANAS_ABOUT, ANAS_ADMIN_STRUCTURE_INTRO } from '@/lib/icms/anas-governance'
+import {
+  ANAS_ABOUT,
+  ANAS_ADMIN_STRUCTURE_INTRO,
+  ANAS_OFFICE_HOURS,
+} from '@/lib/icms/anas-governance'
 import PageHero from '@/components/icms/PageHero'
 
 type Props = { params: Promise<{ tenant: string }> }
@@ -26,7 +30,16 @@ export default async function AboutPage({ params }: Props) {
   const storyBlocks = page.blocks?.length ? page.blocks : []
   const missionPoints = page.missionItems?.length ? page.missionItems : []
   const visionPoints = page.visionItems?.length ? page.visionItems : []
-  const photo = page.imageUrl || ICMS_MEDIA.aboutCentre
+  // Prefer Centre/mosque atmosphere as the main About image; Kaaba is secondary for Anas.
+  const photo =
+    page.imageUrl && !page.imageUrl.includes('1564769625905')
+      ? page.imageUrl
+      : ICMS_MEDIA.aboutCentre
+  const officeHours = isAnas
+    ? ANAS_OFFICE_HOURS
+    : page.officeHours?.length
+      ? page.officeHours
+      : []
 
   return (
     <>
@@ -112,6 +125,24 @@ export default async function AboutPage({ params }: Props) {
                     {ANAS_ABOUT.hadith.source}
                   </footer>
                 </blockquote>
+                <div className="relative aspect-[16/10] overflow-hidden bg-[color:var(--icms-ivory)]">
+                  <Image
+                    src={ICMS_MEDIA.kaaba}
+                    alt="The Kaaba — remembrance of Anas ibn Malik (RA)’s service to the Messenger of Allah ﷺ"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[color:var(--icms-forest)]/80 to-transparent p-4 pt-12">
+                    <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--icms-gold)]">
+                      Namesake remembrance
+                    </p>
+                    <p className="mt-1 text-sm text-white/90">
+                      The Kaaba appears here in honour of Anas ibn Malik (RA), not as the Centre’s
+                      primary identity image.
+                    </p>
+                  </div>
+                </div>
               </>
             ) : (
               <>
@@ -302,6 +333,11 @@ export default async function AboutPage({ params }: Props) {
                   blurb: 'Outreach, education, and humanitarian service.',
                 },
                 {
+                  href: 'women-dawah',
+                  label: 'AMSSCO Women in Da’awa',
+                  blurb: 'Da’awa, charity, welfare, and empowerment among Muslim women.',
+                },
+                {
                   href: 'ramadan',
                   label: 'Ramadan Sub-Committee',
                   blurb: 'Iftar, Tafsir, Taraweeh, and Tahajjud programmes.',
@@ -314,7 +350,7 @@ export default async function AboutPage({ params }: Props) {
                 {
                   href: 'islamiyyah',
                   label: 'Islamiya Governing Board',
-                  blurb: 'Education and curriculum oversight for Islamiya.',
+                  blurb: 'Curriculum oversight and mobilising resources for the Centre.',
                 },
               ].map((item) => (
                 <Link
@@ -376,12 +412,12 @@ export default async function AboutPage({ params }: Props) {
               Office hours
             </p>
             <div className="mt-3 space-y-1 text-sm leading-relaxed text-white/85">
-              {(page.officeHours || []).map((h) => (
+              {(officeHours.length ? officeHours : page.officeHours || []).map((h) => (
                 <p key={h.label}>
                   {h.label} · {h.value}
                 </p>
               ))}
-              {!page.officeHours?.length ? (
+              {!officeHours.length && !page.officeHours?.length ? (
                 <p>
                   Mon–Thu · 9:00 AM – 4:00 PM
                   <br />

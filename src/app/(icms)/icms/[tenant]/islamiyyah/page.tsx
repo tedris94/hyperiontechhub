@@ -6,6 +6,7 @@ import { getIslamiyyahClasses, getPageContent } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import PageHero from '@/components/icms/PageHero'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
+import { ANAS_ISLAMIYA_BOARD } from '@/lib/icms/anas-governance'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -40,7 +41,7 @@ export default async function IslamiyyahPage({ params }: Props) {
           <div className="relative min-h-[360px] overflow-hidden bg-[color:var(--icms-ivory)] lg:min-h-[520px]">
             <Image
               src={page.imageUrl || ICMS_MEDIA.children}
-              alt="Anas Bin Malik Islamic School learning environment"
+              alt="Anas Bin Malik Islamiya learning environment"
               fill
               className="object-cover"
               sizes="(max-width: 1024px) 100vw, 42vw"
@@ -214,12 +215,28 @@ export default async function IslamiyyahPage({ params }: Props) {
               Leadership and governance
             </p>
             <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)]">
-              A school held in trust
+              {ANAS_ISLAMIYA_BOARD.heading}
             </h2>
-            <div className="mt-8 space-y-7 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
-              <p><strong className="text-[color:var(--icms-forest)]">Leadership:</strong> Headed by Mukhtar Harun Muhammad who is giving efforts to build the academic and moral foundation of the school.</p>
-              <p><strong className="text-[color:var(--icms-forest)]">Governance:</strong> Supervised by a 6-member Governing Board appointed by AMMSSCO Islamic center management.</p>
-            </div>
+            <p className="mt-5 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
+              {ANAS_ISLAMIYA_BOARD.intro}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
+              {ANAS_ISLAMIYA_BOARD.leadershipNote}
+            </p>
+            <h3 className="icms-display mt-8 text-xl uppercase text-[color:var(--icms-forest)]">
+              Functions
+            </h3>
+            <ul className="mt-4 space-y-3">
+              {ANAS_ISLAMIYA_BOARD.functions.map((fn) => (
+                <li
+                  key={fn}
+                  className="flex gap-4 text-sm leading-relaxed text-[color:var(--icms-warm-gray)]"
+                >
+                  <span className="mt-2 h-px w-6 shrink-0 bg-[color:var(--icms-gold)]" />
+                  <span>{fn}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="border-l border-[color:var(--icms-gold)]/45 pl-8 lg:pl-12">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">
@@ -229,9 +246,18 @@ export default async function IslamiyyahPage({ params }: Props) {
               Begin the conversation
             </h2>
             <div className="mt-8 space-y-5 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
-              <p><strong className="text-[color:var(--icms-forest)]">Location:</strong> AMMSSCO Platinum City, Galadimawa, Abuja</p>
-              <p><strong className="text-[color:var(--icms-forest)]">Phone:</strong> 08063237993 or 09018909640</p>
-              <p>We welcome parents, guardians, and adult learners who wish to join us in this mission of <em>Knowledge. Character. Qur’an.</em></p>
+              <p>
+                <strong className="text-[color:var(--icms-forest)]">Location:</strong> AMSSCO
+                Platinum City, Galadimawa, Abuja
+              </p>
+              <p>
+                <strong className="text-[color:var(--icms-forest)]">Phone:</strong>{' '}
+                {tenant.phones[0] || '+234 901 890 9640'}
+              </p>
+              <p>
+                We welcome parents, guardians, and adult learners who wish to join us in this mission
+                of <em>Knowledge. Character. Qur’an.</em>
+              </p>
               <p className="pt-3 font-semibold text-[color:var(--icms-forest)]">Barakallahu feekum.</p>
             </div>
             <Link href={`${base}/contact`} className="icms-btn-primary mt-8 inline-flex">

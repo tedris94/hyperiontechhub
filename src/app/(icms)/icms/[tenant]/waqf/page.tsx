@@ -4,6 +4,7 @@ import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { formatNaira, getPageContent, getWaqfProjects } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import PageHero from '@/components/icms/PageHero'
+import { ANAS_WAQF_ASSETS, ANAS_WAQF_CONTRIBUTE_NOTE } from '@/lib/icms/anas-governance'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -105,6 +106,7 @@ export default async function WaqfPage({ params }: Props) {
     getPageContent(doc.id, 'waqf'),
   ])
   const base = await getPublicBaseFromHeaders(tenant.slug)
+  const isAnas = slug === 'anas-bn-malik'
 
   const projects = waqfProjects.map((project, index) => {
     const goal = index === 0 ? 50_000_000 : 20_000_000
@@ -211,18 +213,70 @@ export default async function WaqfPage({ params }: Props) {
         </div>
       </section>
 
+      {isAnas ? (
+        <section className="icms-section bg-white">
+          <div className="icms-container">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">
+              Stewardship
+            </p>
+            <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)] md:text-4xl">
+              {ANAS_WAQF_ASSETS.heading}
+            </h2>
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
+              {ANAS_WAQF_ASSETS.intro}
+            </p>
+            <ul className="mt-8 max-w-3xl space-y-4">
+              {ANAS_WAQF_ASSETS.items.map((item) => (
+                <li
+                  key={item}
+                  className="flex gap-4 border-t border-[color:var(--icms-gold)]/35 pt-4 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base"
+                >
+                  <span className="mt-2 h-px w-6 shrink-0 bg-[color:var(--icms-gold)]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+
       <section className="icms-section bg-[color:var(--icms-ivory)]">
         <div className="icms-container">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">How to contribute</p>
           <GoldRule />
           <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)] md:text-4xl">Several ways to leave a legacy</h2>
+          {isAnas ? (
+            <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
+              {ANAS_WAQF_CONTRIBUTE_NOTE}
+            </p>
+          ) : null}
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {[
-              ['Bank transfers', 'Direct transfers can be made to the Waqf Fund account. Account details are available upon request.'],
-              ['In-person contributions', 'Visit the office of the Chief Imam at Anas Bn Malik Islamic Centre Masjid, AMSSCO Platinum City Estate, Galadimawa, Abuja.'],
-              ['In-kind contributions', 'Support the Waqf Fund through donations of real estate.'],
-              ['Legacy giving', 'Consider leaving the Waqf Fund in your will.'],
-            ].map(([title, body]) => <article key={title} className="border-t border-[color:var(--icms-gold)]/45 pt-5"><h3 className="icms-display text-lg uppercase text-[color:var(--icms-forest)]">{title}</h3><p className="mt-3 text-sm leading-relaxed text-[color:var(--icms-warm-gray)]">{body}</p></article>)}
+              [
+                'Bank transfers',
+                isAnas
+                  ? `Transfer to the Centre’s Waqf account (${tenant.bank.bankName || 'bank'} — ${tenant.bank.accountName || 'account name'}; account number as published). Use Waqf in the narration.`
+                  : 'Direct transfers can be made to the Waqf Fund account. Account details are available upon request.',
+              ],
+              [
+                'Centre office',
+                isAnas
+                  ? 'Contributions may be made at the office of Anas Bn Malik Islamic Centre, AMSSCO Platinum City Estate, Galadimawa, Abuja.'
+                  : 'Visit the centre office during published hours.',
+              ],
+              [
+                'Imam’s office',
+                isAnas
+                  ? 'Contributions may also be made at the office of the Chief Imam of Anas Bn Malik Islamic Centre Masjid.'
+                  : 'Visit the office of the Chief Imam at the Centre Masjid.',
+              ],
+              ['In-kind / legacy', 'Support through donations of real estate, or by leaving the Waqf Fund in your will.'],
+            ].map(([title, body]) => (
+              <article key={title} className="border-t border-[color:var(--icms-gold)]/45 pt-5">
+                <h3 className="icms-display text-lg uppercase text-[color:var(--icms-forest)]">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[color:var(--icms-warm-gray)]">{body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>

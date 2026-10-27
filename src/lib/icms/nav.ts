@@ -15,10 +15,11 @@ export const DEFAULT_ICMS_NAVIGATION: IcmsNavItem[] = [
   { label: 'Shurah', href: 'committee', placement: 'more' },
 ]
 
-/** Anas bn Malik has no Shurah; Islamiya spelling; same structure otherwise. */
-export const ANAS_ICMS_NAVIGATION: IcmsNavItem[] = DEFAULT_ICMS_NAVIGATION.filter(
-  (item) => item.href !== 'committee',
-)
+/** Anas bn Malik has no Shurah; Islamiya spelling; Women in Da’awa added. */
+export const ANAS_ICMS_NAVIGATION: IcmsNavItem[] = [
+  ...DEFAULT_ICMS_NAVIGATION.filter((item) => item.href !== 'committee'),
+  { label: 'Women in Da’awa', href: 'women-dawah', placement: 'more' },
+]
 
 function normalizeNavigation(
   value: unknown,
@@ -51,6 +52,12 @@ export function resolveTenantNavigation(slug: string, value: unknown): IcmsNavIt
           ? { ...item, label: 'Islamiya' }
           : item,
       )
+    if (!items.some((item) => item.href === 'women-dawah')) {
+      items = [
+        ...items,
+        { label: 'Women in Da’awa', href: 'women-dawah', placement: 'more' },
+      ]
+    }
   } else {
     items = items.map((item) =>
       item.href === 'islamiyyah' && /islamiyyah|islamia/i.test(item.label)

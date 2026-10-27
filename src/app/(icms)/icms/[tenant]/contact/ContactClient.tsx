@@ -36,11 +36,16 @@ export default function ContactClient({
   const mapsLink = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`
   const hours = page?.officeHours?.length
     ? page.officeHours
-    : [
-        { label: 'Saturday – Thursday', value: '9:00 AM – 5:00 PM' },
-        { label: 'Friday', value: '8:00 AM – 2:00 PM' },
-        { label: 'Public Holidays', value: 'Mosque open; office closed' },
-      ]
+    : tenant.slug === 'anas-bn-malik'
+      ? [
+          { label: 'Weekdays', value: '9:00 AM – 3:00 PM' },
+          { label: 'Friday', value: '9:00 AM – 3:00 PM (Jum’uah programmes as announced)' },
+        ]
+      : [
+          { label: 'Saturday – Thursday', value: '9:00 AM – 5:00 PM' },
+          { label: 'Friday', value: '8:00 AM – 2:00 PM' },
+          { label: 'Public Holidays', value: 'Mosque open; office closed' },
+        ]
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()

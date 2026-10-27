@@ -16,5 +16,13 @@ export default async function ZakahPage({ params }: Props) {
     getDonateFunds(doc.id),
     getPublicBaseFromHeaders(tenant.slug),
   ])
-  return <TopicPage tenant={tenant} base={base} page={page} kind="zakah" funds={funds.filter((fund) => fund.key.toLowerCase().includes('zakat'))} />
+  return (
+    <TopicPage
+      tenant={tenant}
+      base={base}
+      page={page}
+      kind="zakah"
+      funds={funds.filter((fund) => /zakah|zakat/i.test(fund.key))}
+    />
+  )
 }

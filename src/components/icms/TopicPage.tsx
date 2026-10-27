@@ -52,7 +52,7 @@ export default function TopicPage({ tenant, base, page, kind, events = [], artic
           {kind === 'zakah' ? (
             <div className="mt-12 border border-[color:var(--icms-gold)]/30 bg-white p-6 md:p-8">
               <p className="text-sm leading-7 text-[color:var(--icms-charcoal)]/80">
-                Your Zakah helps eligible families meet essential needs with dignity. Contributions are received through the Centre’s Zakat fund.
+                Your Zakah helps eligible families meet essential needs with dignity. Contributions are received through the Centre’s Zakah fund.
               </p>
               {funds.length > 0 ? (
                 <p className="mt-4 text-sm font-semibold text-[color:var(--icms-forest)]">{funds[0].label}</p>

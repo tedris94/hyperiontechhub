@@ -688,7 +688,7 @@ export default function DonateClient({
               </p>
               <p className="m-0 text-[0.8rem] leading-[1.65] text-white/73">
                 All donations are fully accounted for and published in our annual financial report.
-                Zakat distributions follow Shari&apos;ah guidelines verified by our scholarly
+                Zakah distributions follow Shari&apos;ah guidelines verified by our scholarly
                 committee.
               </p>
             </div>

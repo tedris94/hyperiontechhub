@@ -4,9 +4,9 @@ import { ICMS_MEDIA } from './media-assets'
 export const DEFAULT_PAGES: Record<string, PageContent> = {
   home: {
     pageKey: 'home',
-    heroTitle: 'A home for worship, knowledge, and sincere service',
+    heroTitle: 'A centre for worship, knowledge, and sincere service',
     heroSubtitle:
-      "Mosque life, Da'wah, Waqf, donations, and Islamiya — unified under one dignified digital presence.",
+      "Mosque life, Da'wah, Waqf, donations, and Islamiya — unified under one dignified Centre presence.",
     ctaPrimaryLabel: 'Prayer Times',
     ctaSecondaryLabel: 'Donate Now',
     prayerHeading: "Today's Prayer Times",
@@ -79,9 +79,8 @@ export const DEFAULT_PAGES: Record<string, PageContent> = {
       'Extend compassionate service beyond the estate into wider Abuja',
     ],
     officeHours: [
-      { label: 'Weekdays', value: 'After Fajr — Maghrib (office by appointment)' },
-      { label: 'Friday', value: 'Jum’uah programmes; office after prayer' },
-      { label: 'Weekend', value: 'Community programmes as announced' },
+      { label: 'Weekdays', value: '9:00 AM – 3:00 PM' },
+      { label: 'Friday', value: '9:00 AM – 3:00 PM (Jum’uah programmes as announced)' },
     ],
     storyEyebrow: 'Our Story',
     purposeEyebrow: 'Purpose',
@@ -193,8 +192,8 @@ export const DEFAULT_PAGES: Record<string, PageContent> = {
       'Other',
     ],
     officeHours: [
-      { label: 'Weekdays', value: 'After Fajr — Maghrib (by appointment)' },
-      { label: 'Friday', value: 'After Jum’uah' },
+      { label: 'Weekdays', value: '9:00 AM – 3:00 PM' },
+      { label: 'Friday', value: '9:00 AM – 3:00 PM (Jum’uah programmes as announced)' },
     ],
     findUsEyebrow: 'Location',
     mapCtaLabel: 'Open in Google Maps →',
@@ -238,8 +237,8 @@ export const DEFAULT_DONATE_FUNDS: DonateFund[] = [
   },
   {
     id: 'd2',
-    key: 'Zakat',
-    label: 'Zakat',
+    key: 'Zakah',
+    label: 'Zakah',
     description:
       "Obligatory annual purification of wealth. Distributed to eligible recipients according to Shari'ah.",
     impactLines: [

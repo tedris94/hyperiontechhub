@@ -299,7 +299,7 @@ export const donations: DonationTxn[] = [
     id: 'DN-1042',
     donor: 'Anonymous',
     amount: 50000,
-    fund: 'Zakat',
+    fund: 'Zakah',
     status: 'Completed',
     date: '2026-08-02',
   },
