@@ -1,0 +1,33 @@
+# Local stack for Hyperion ID Studio (SaaS or dedicated-like)
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: idstudio
+      POSTGRES_PASSWORD: idstudio
+      POSTGRES_DB: idstudio
+    ports:
+      - '5433:5432'
+    volumes:
+      - idstudio_pg:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio12345
+    ports:
+      - '9000:9000'
+      - '9001:9001'
+    volumes:
+      - idstudio_minio:/data
+
+volumes:
+  idstudio_pg:
+  idstudio_minio:

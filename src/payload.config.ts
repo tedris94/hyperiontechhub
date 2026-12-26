@@ -41,6 +41,7 @@ import { ConsultationPage } from './globals/ConsultationPage'
 import { withAudit, withGlobalAudit } from './lib/audit'
 import { edusuiteCollections } from './collections/edusuite'
 import { icmsCollections } from './collections/icms'
+import { idstudioCollections } from './collections/idstudio'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -98,6 +99,46 @@ const supabaseDb = dbUri.includes('supabase')
 const onVercel = process.env.VERCEL === '1'
 const productionLike = process.env.NODE_ENV === 'production' || onVercel
 
+/**
+ * Product-scoped schema push for shared Postgres.
+ * Set by scripts/pushIdstudioSchema.ts — never for normal app boot.
+ */
+const pushScope = process.env.PAYLOAD_PUSH_SCOPE as 'idstudio' | undefined
+
+const sharedPushCollections = [withAudit(Users), withAudit(Media)]
+
+const scopedCollections =
+  pushScope === 'idstudio'
+    ? [...sharedPushCollections, ...idstudioCollections]
+    : [
+        ...sharedPushCollections,
+        withAudit(Pages),
+        withAudit(Services),
+        withAudit(TeamMembers),
+        withAudit(PortfolioItems),
+        withAudit(Jobs),
+        withAudit(Applications),
+        withAudit(ContactSubmissions),
+        withAudit(Consultations),
+        withAudit(DashboardRoles),
+        AnalyticsEvents,
+        AuditLogs,
+        withAudit(CourseCategories),
+        withAudit(Courses),
+        withAudit(CourseSections),
+        withAudit(Lessons),
+        withAudit(Quizzes),
+        withAudit(Enrollments),
+        withAudit(LessonProgress),
+        withAudit(QuizAttempts),
+        withAudit(Reviews),
+        withAudit(Certificates),
+        withAudit(Orders),
+        ...edusuiteCollections,
+        ...icmsCollections,
+        ...idstudioCollections,
+      ]
+
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || 'CHANGE_ME_DEV_ONLY',
   serverURL,
@@ -111,46 +152,23 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [
-    withAudit(Users),
-    withAudit(Media),
-    withAudit(Pages),
-    withAudit(Services),
-    withAudit(TeamMembers),
-    withAudit(PortfolioItems),
-    withAudit(Jobs),
-    withAudit(Applications),
-    withAudit(ContactSubmissions),
-    withAudit(Consultations),
-    withAudit(DashboardRoles),
-    AnalyticsEvents,
-    AuditLogs,
-    withAudit(CourseCategories),
-    withAudit(Courses),
-    withAudit(CourseSections),
-    withAudit(Lessons),
-    withAudit(Quizzes),
-    withAudit(Enrollments),
-    withAudit(LessonProgress),
-    withAudit(QuizAttempts),
-    withAudit(Reviews),
-    withAudit(Certificates),
-    withAudit(Orders),
-    ...edusuiteCollections,
-    ...icmsCollections,
-  ],
-  globals: [
-    withGlobalAudit(SiteSettings),
-    withGlobalAudit(HomePage),
-    withGlobalAudit(Header),
-    withGlobalAudit(Footer),
-    withGlobalAudit(GetStartedPage),
-    withGlobalAudit(CareersPage),
-    withGlobalAudit(ConsultationPage),
-  ],
+  collections: scopedCollections,
+  globals: pushScope
+    ? []
+    : [
+        withGlobalAudit(SiteSettings),
+        withGlobalAudit(HomePage),
+        withGlobalAudit(Header),
+        withGlobalAudit(Footer),
+        withGlobalAudit(GetStartedPage),
+        withGlobalAudit(CareersPage),
+        withGlobalAudit(ConsultationPage),
+      ],
   editor: lexicalEditor({}),
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: pushScope
+      ? path.resolve(dirname, `.payload-types.${pushScope}.tmp.ts`)
+      : path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
     pool: {
@@ -169,6 +187,9 @@ export default buildConfig({
     },
     migrationDir: path.resolve(dirname, 'migrations'),
     prodMigrations: migrations,
+    ...(pushScope === 'idstudio'
+      ? { tablesFilter: ['idstudio_*', 'users', 'users_*', 'media', 'media_*', 'payload_*'] }
+      : {}),
     // Never auto-push against shared production databases. Run migrations explicitly
     // with `npm run migrate` before deploying schema changes.
     push:

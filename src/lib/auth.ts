@@ -26,7 +26,19 @@ export async function getIncomingRequest(path = '/'): Promise<Request> {
 
 export async function getCurrentUser(request?: Request): Promise<User | null> {
   try {
-    const reqIn = request ?? (await getIncomingRequest())
+    let reqIn = request ?? (await getIncomingRequest())
+    // Behind the cPanel/Passenger proxy, cookie-only auth is not accepted by Payload for
+    // API-route requests (same-origin checks), so promote the session cookie to a JWT header.
+    if (!reqIn.headers.get('authorization')) {
+      const m = (reqIn.headers.get('cookie') || '').match(
+        new RegExp(`(?:^|;\\s*)${PAYLOAD_TOKEN_COOKIE}=([^;]+)`),
+      )
+      if (m?.[1]) {
+        const headers = new Headers(reqIn.headers)
+        headers.set('Authorization', `JWT ${decodeURIComponent(m[1])}`)
+        reqIn = new Request(reqIn.url, { method: 'GET', headers })
+      }
+    }
     const req = await createPayloadRequest({
       config,
       request: reqIn,

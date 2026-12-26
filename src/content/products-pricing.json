@@ -182,5 +182,31 @@
       "delivery": "Hub + LMS",
       "topics": ["HTML/CSS", "JavaScript basics", "WordPress intro", "Deploying a simple site"]
     }
+  },
+  "idstudio": {
+    "name": "Hyperion ID Studio",
+    "tagline": "Design. Manage. Verify. Print. — Organization ID & badge management for companies, schools, and institutions",
+    "audience": "Built for HR teams, schools, security firms, and membership organizations that need branded employee and visitor ID cards with QR verification.",
+    "setupFeeNgn": { "min": 250000, "max": 1500000, "note": "Depends on branding, bulk import, print workflow, and dedicated vs SaaS deployment" },
+    "subscription": {
+      "perMonthNgn": { "min": 15000, "max": 120000 },
+      "annualNgn": { "min": 150000, "max": 1200000 },
+      "note": "Starter (50 employees) · Professional (500) · Business (unlimited) · Enterprise (dedicated)"
+    },
+    "moduleGroups": [
+      {
+        "id": "core",
+        "title": "Core platform",
+        "modules": [
+          { "id": "employees", "title": "Employee directory", "description": "Departments, branches, photos, CSV import, and status tracking." },
+          { "id": "designer", "title": "ID card designer", "description": "Drag-and-drop canvas with layers, QR, brand tokens, and front/back." },
+          { "id": "templates", "title": "Templates", "description": "System and organization templates with version history." },
+          { "id": "cards", "title": "Card generation", "description": "Bulk async generation to PNG, JPG, and PDF with approval workflow." },
+          { "id": "verify", "title": "QR verification", "description": "Public verify links with privacy-minimized responses and audit logs." },
+          { "id": "brand", "title": "Brand kit", "description": "Logos, colors, fonts, and themes applied across cards." }
+        ]
+      }
+    ],
+    "appUrl": "/idstudio"
   }
 }

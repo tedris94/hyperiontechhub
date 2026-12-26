@@ -35,9 +35,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.payload-types.*.tmp.ts
 
 # ICMS runtime uploads (seeded media under public/icms/media is kept)
 /public/icms/uploads/
+
+# ID Studio private object storage
+/storage/
 
 # local design exports and working materials
 /Anasbn-Malik-Figma-Design/

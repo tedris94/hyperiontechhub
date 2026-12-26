@@ -17,7 +17,12 @@ const RESERVED_SUBDOMAINS = new Set([
   'ftp',
   'cdn',
   'static',
+  'id',
+  'idstudio',
+  'verify',
 ])
+
+const IDSTUDIO_HOST_LABELS = new Set(['id', 'idstudio'])
 
 /** First path segment that must never be treated as a tenant page on vanity hosts. */
 const RESERVED_VANITY_PATHS = new Set([
@@ -28,6 +33,7 @@ const RESERVED_VANITY_PATHS = new Set([
   'api',
   'courses',
   'edusuite',
+  'idstudio',
   'portfolio',
   'careers',
   'products',
@@ -109,6 +115,26 @@ export async function middleware(req: NextRequest) {
     pathname.includes('.')
   ) {
     return NextResponse.next()
+  }
+
+  // Hyperion ID Studio product host: id.{apex} → /idstudio/*
+  const idstudioLocal = host.match(/^([a-z0-9-]+)\.localhost$/)
+  const idstudioLabel =
+    idstudioLocal?.[1] ||
+    (host.endsWith(`.${PLATFORM_APEX}`) && host !== PLATFORM_HOST
+      ? host.slice(0, -(PLATFORM_APEX.length + 1))
+      : null)
+  if (idstudioLabel && IDSTUDIO_HOST_LABELS.has(idstudioLabel) && !idstudioLabel.includes('.')) {
+    const url = req.nextUrl.clone()
+    const prefix = '/idstudio'
+    if (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) {
+      return NextResponse.next()
+    }
+    const path = url.pathname === '/' ? '' : url.pathname
+    url.pathname = `${prefix}${path}`
+    const headers = new Headers(req.headers)
+    headers.set('x-idstudio-host', '1')
+    return NextResponse.rewrite(url, { request: { headers } })
   }
 
   // Common mistake: /icms/[tenant]/platform → real platform console
