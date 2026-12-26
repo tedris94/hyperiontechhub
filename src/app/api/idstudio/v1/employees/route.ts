@@ -8,6 +8,7 @@ import {
   createEmployee,
   importEmployeesCsv,
 } from '@/lib/idstudio/services/employees'
+import { stripFileData } from '@/lib/idstudio/query'
 
 export async function GET(request: Request) {
   try {
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
     const q = url.searchParams.get('q') || undefined
     const status = url.searchParams.get('status') || undefined
     const result = await listEmployees(ctx, { page, limit, q, status })
-    return Response.json(result)
+    return Response.json(stripFileData(result))
   } catch (e) {
     return jsonError(e)
   }
@@ -33,7 +34,7 @@ export async function POST(request: Request) {
     }
     const body = await request.json()
     const created = await createEmployee(ctx, body)
-    return Response.json({ doc: created }, { status: 201 })
+    return Response.json({ doc: stripFileData(created) }, { status: 201 })
   } catch (e) {
     return jsonError(e)
   }

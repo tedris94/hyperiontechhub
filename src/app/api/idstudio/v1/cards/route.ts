@@ -1,5 +1,6 @@
 import { requirePermission, requireAnyPermission, jsonError, IdStudioAuthError } from '@/lib/idstudio/tenant/context'
 import { startCardGeneration, revokeCard } from '@/lib/idstudio/services/cards'
+import { stripFileData } from '@/lib/idstudio/query'
 
 export async function GET(request: Request) {
   try {
@@ -17,7 +18,7 @@ export async function GET(request: Request) {
       sort: '-createdAt',
       overrideAccess: true,
     })
-    return Response.json(result)
+    return Response.json(stripFileData(result))
   } catch (e) {
     return jsonError(e)
   }

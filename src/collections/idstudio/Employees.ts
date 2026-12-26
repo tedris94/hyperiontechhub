@@ -57,6 +57,7 @@ export const IdstudioAssets: CollectionConfig = {
       name: 'fileData',
       type: 'textarea',
       admin: { hidden: true },
+      access: { read: () => false },
     },
     { name: 'metadata', type: 'json' },
   ],
