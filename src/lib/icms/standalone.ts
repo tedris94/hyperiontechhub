@@ -20,6 +20,29 @@ function trimEnv(raw: string | undefined, fallback = ''): string {
   return v || fallback
 }
 
+/** Product apps are served on these labels; they are not the platform apex. */
+const PRODUCT_HOST_PREFIXES = ['idstudio.', 'edusuite.', 'id.']
+
+function hostnameFromSiteUrl(site: string): string | null {
+  try {
+    const host = new URL(site).hostname.toLowerCase().replace(/\.$/, '')
+    return host || null
+  } catch {
+    return null
+  }
+}
+
+function apexFromHostname(hostname: string): string {
+  const host = hostname.replace(/^www\./, '')
+  for (const prefix of PRODUCT_HOST_PREFIXES) {
+    if (host.startsWith(prefix)) {
+      const rest = host.slice(prefix.length)
+      if (rest.includes('.')) return rest
+    }
+  }
+  return host
+}
+
 /** True when this deployment is a client-owned single-tenant ICMS unit. */
 export function isIcmsStandalone(): boolean {
   const mode = trimEnv(process.env.ICMS_DEPLOY_MODE).toLowerCase()
@@ -77,15 +100,11 @@ export function getIcmsPlatformApex(): string {
   const fromEnv =
     trimEnv(process.env.ICMS_PLATFORM_APEX) ||
     trimEnv(process.env.NEXT_PUBLIC_ICMS_PLATFORM_APEX)
-  if (fromEnv) return fromEnv.toLowerCase()
+  if (fromEnv) return apexFromHostname(fromEnv.toLowerCase())
   const site = trimEnv(process.env.NEXT_PUBLIC_SITE_URL)
   if (site) {
-    try {
-      const host = new URL(site).hostname.toLowerCase().replace(/^www\./, '')
-      if (host && host !== 'localhost' && host !== '127.0.0.1') return host
-    } catch {
-      /* ignore */
-    }
+    const host = hostnameFromSiteUrl(site)
+    if (host && host !== 'localhost' && host !== '127.0.0.1') return apexFromHostname(host)
   }
   return 'hyperiontechhub.com'
 }
@@ -98,10 +117,11 @@ export function getIcmsPlatformHost(): string {
   if (fromEnv) return fromEnv.toLowerCase()
   const site = trimEnv(process.env.NEXT_PUBLIC_SITE_URL)
   if (site) {
-    try {
-      return new URL(site).hostname.toLowerCase()
-    } catch {
-      /* ignore */
+    const hostname = hostnameFromSiteUrl(site)
+    if (hostname) {
+      const apex = apexFromHostname(hostname)
+      if (hostname === apex || hostname === `www.${apex}`) return hostname
+      return apex === 'hyperiontechhub.com' ? 'www.hyperiontechhub.com' : apex
     }
   }
   const apex = getIcmsPlatformApex()
