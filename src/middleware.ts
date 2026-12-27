@@ -245,6 +245,20 @@ export async function middleware(req: NextRequest) {
   if (edusuiteHost) {
     const url = req.nextUrl.clone()
     const prefix = '/edusuite'
+    // EduSuite sign-in and the marketing chrome live on shared hub routes, not under /edusuite.
+    const shared =
+      pathname === '/login' ||
+      pathname.startsWith('/login/') ||
+      pathname === '/register' ||
+      pathname.startsWith('/register/') ||
+      pathname === '/reset-password' ||
+      pathname.startsWith('/reset-password/') ||
+      pathname === '/admin' ||
+      pathname.startsWith('/admin/') ||
+      [...RESERVED_VANITY_PATHS].some((seg) => pathname === `/${seg}` || pathname.startsWith(`/${seg}/`))
+    if (shared && pathname !== '/edusuite' && !pathname.startsWith('/edusuite/')) {
+      return NextResponse.next()
+    }
     if (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) {
       url.pathname = url.pathname.replace(/^\/edusuite/, '') || '/'
       return NextResponse.redirect(url, 308)
