@@ -5,6 +5,14 @@ import {
   PLATFORM_APEX,
   PLATFORM_HOST,
 } from '@/lib/icms/public-base'
+import {
+  getIcmsStandaloneTenantSlug,
+  isIcmsAdminEnabled,
+  isIcmsHidePlatform,
+  isIcmsPublicAtRoot,
+  isIcmsStandalone,
+  isStandaloneBlockedPath,
+} from '@/lib/icms/standalone'
 
 const RESERVED_SUBDOMAINS = new Set([
   'www',
@@ -19,6 +27,7 @@ const RESERVED_SUBDOMAINS = new Set([
   'static',
   'id',
   'idstudio',
+  'edusuite',
   'verify',
 ])
 
@@ -102,19 +111,111 @@ async function resolveCustomDomainSlug(req: NextRequest, host: string): Promise<
   }
 }
 
+/**
+ * Dedicated client deploy: lock one tenant, serve at `/`, hide hub/platform,
+ * keep CMS at `/icms/admin/{slug}` (and Payload `/admin`) on the same host.
+ */
+function handleStandalone(req: NextRequest): NextResponse {
+  const slug = getIcmsStandaloneTenantSlug()
+  const { pathname } = req.nextUrl
+
+  // Dev aid: surface the locked slug so mis-set shell env is obvious in response headers
+  const withSlugHeader = (res: NextResponse) => {
+    res.headers.set('x-icms-standalone-slug', slug)
+    return res
+  }
+
+  if (!isIcmsAdminEnabled()) {
+    if (
+      pathname.startsWith('/icms/admin') ||
+      pathname.startsWith('/admin') ||
+      pathname === '/login' ||
+      pathname.startsWith('/login/')
+    ) {
+      return withSlugHeader(new NextResponse('Not Found', { status: 404 }))
+    }
+  }
+
+  if (isStandaloneBlockedPath(pathname)) {
+    const dest = new URL(isIcmsPublicAtRoot() ? '/' : `/icms/${slug}`, req.nextUrl.origin)
+    return withSlugHeader(NextResponse.redirect(dest))
+  }
+
+  // Payload /admin is heavy on shared hosts and often 500s; dedicated units use
+  // /login → /icms/admin/{slug} as the operator backdoor.
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    const returnTo = encodeURIComponent(`/icms/admin/${slug}`)
+    const message = encodeURIComponent('Sign in with the centre operator (super admin) account.')
+    const dest = new URL(`/login?returnTo=${returnTo}&message=${message}`, req.nextUrl.origin)
+    return withSlugHeader(NextResponse.redirect(dest))
+  }
+
+  // Allow ICMS admin + auth on this host (do not bounce to Hyperion)
+  if (
+    pathname.startsWith(`/icms/admin/${slug}`) ||
+    pathname === '/login' ||
+    pathname.startsWith('/login/') ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
+  ) {
+    return withSlugHeader(NextResponse.next())
+  }
+
+  // Hub dashboard does not exist on dedicated units — send operators to ICMS admin
+  if (pathname === '/dashboard' || pathname.startsWith('/dashboard/')) {
+    const dest = new URL(`/icms/admin/${slug}${req.nextUrl.search}`, req.nextUrl.origin)
+    return withSlugHeader(NextResponse.redirect(dest))
+  }
+
+  // Wrong-tenant admin path → redirect to locked tenant admin
+  if (pathname.startsWith('/icms/admin')) {
+    const dest = new URL(`/icms/admin/${slug}${req.nextUrl.search}`, req.nextUrl.origin)
+    return withSlugHeader(NextResponse.redirect(dest))
+  }
+
+  if (isIcmsPublicAtRoot()) {
+    return withSlugHeader(rewriteToTenant(req, slug))
+  }
+
+  // Path mode on dedicated host: only this tenant under /icms/{slug}
+  if (pathname === '/' || pathname === '') {
+    return withSlugHeader(NextResponse.redirect(new URL(`/icms/${slug}`, req.nextUrl.origin)))
+  }
+  if (pathname === `/icms/${slug}` || pathname.startsWith(`/icms/${slug}/`)) {
+    return withSlugHeader(NextResponse.next())
+  }
+  if (pathname.startsWith('/icms/')) {
+    return withSlugHeader(NextResponse.redirect(new URL(`/icms/${slug}`, req.nextUrl.origin)))
+  }
+
+  return withSlugHeader(NextResponse.next())
+}
+
 export async function middleware(req: NextRequest) {
   const host = normalizeHost(req.headers.get('x-forwarded-host') || req.headers.get('host'))
   const { pathname } = req.nextUrl
 
-  // Skip static / internal
+  // Skip static / internal (incl. Next metadata icons — do not rewrite to /icms/…)
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/api/') ||
-    pathname.startsWith('/admin') ||
     pathname.startsWith('/tenants/') ||
+    pathname === '/icon' ||
+    pathname.startsWith('/icon/') ||
+    pathname === '/apple-icon' ||
+    pathname.startsWith('/apple-icon/') ||
     pathname.includes('.')
   ) {
     return NextResponse.next()
+  }
+
+  // Payload admin UI path — skip rewrite except standalone admin-disabled handled above
+  if (pathname.startsWith('/admin') && !isIcmsStandalone()) {
+    return NextResponse.next()
+  }
+
+  if (isIcmsStandalone()) {
+    return handleStandalone(req)
   }
 
   // Hyperion ID Studio product host: id.{apex} → /idstudio/*
@@ -128,13 +229,50 @@ export async function middleware(req: NextRequest) {
     const url = req.nextUrl.clone()
     const prefix = '/idstudio'
     if (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) {
-      return NextResponse.next()
+      url.pathname = url.pathname.replace(/^\/idstudio/, '') || '/'
+      return NextResponse.redirect(url, 308)
     }
     const path = url.pathname === '/' ? '' : url.pathname
     url.pathname = `${prefix}${path}`
     const headers = new Headers(req.headers)
     headers.set('x-idstudio-host', '1')
     return NextResponse.rewrite(url, { request: { headers } })
+  }
+
+  // Hyperion EduSuite product host: edusuite.{apex} → /edusuite/*
+  const edusuiteLocal = host.match(/^edusuite\.localhost$/)
+  const edusuiteHost = host === `edusuite.${PLATFORM_APEX}` || Boolean(edusuiteLocal)
+  if (edusuiteHost) {
+    const url = req.nextUrl.clone()
+    const prefix = '/edusuite'
+    if (url.pathname === prefix || url.pathname.startsWith(`${prefix}/`)) {
+      url.pathname = url.pathname.replace(/^\/edusuite/, '') || '/'
+      return NextResponse.redirect(url, 308)
+    }
+    const path = url.pathname === '/' ? '' : url.pathname
+    url.pathname = `${prefix}${path}`
+    const headers = new Headers(req.headers)
+    headers.set('x-edusuite-host', '1')
+    return NextResponse.rewrite(url, { request: { headers } })
+  }
+
+  // Keep the marketing site on the hub, and send product paths to the product hosts.
+  const platformHost = host === PLATFORM_HOST || host === PLATFORM_APEX || host === `www.${PLATFORM_APEX}`
+  if (platformHost && process.env.PRODUCT_SUBDOMAINS === '1') {
+    if (pathname === '/idstudio' || pathname.startsWith('/idstudio/')) {
+      const dest = req.nextUrl.clone()
+      dest.protocol = 'https:'
+      dest.host = `idstudio.${PLATFORM_APEX}`
+      dest.pathname = pathname.replace(/^\/idstudio/, '') || '/'
+      return NextResponse.redirect(dest, 308)
+    }
+    if (pathname === '/edusuite' || pathname.startsWith('/edusuite/')) {
+      const dest = req.nextUrl.clone()
+      dest.protocol = 'https:'
+      dest.host = `edusuite.${PLATFORM_APEX}`
+      dest.pathname = pathname.replace(/^\/edusuite/, '') || '/'
+      return NextResponse.redirect(dest, 308)
+    }
   }
 
   // Common mistake: /icms/[tenant]/platform → real platform console
@@ -166,8 +304,8 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Production subdomain: {slug}.hyperiontechhub.com
-  if (host.endsWith(`.${PLATFORM_APEX}`) && host !== PLATFORM_HOST) {
+  // Production subdomain: {slug}.{PLATFORM_APEX}
+  if (host.endsWith(`.${PLATFORM_APEX}`) && host !== PLATFORM_HOST && host !== `www.${PLATFORM_APEX}`) {
     const label = host.slice(0, -(PLATFORM_APEX.length + 1))
     if (label && !label.includes('.') && !RESERVED_SUBDOMAINS.has(label)) {
       return rewriteToTenant(req, label)

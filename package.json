@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "build": "cross-env NODE_OPTIONS=--no-deprecation next build",
+    "build:cpanel": "cross-env NODE_OPTIONS=--no-deprecation --max-old-space-size=1536 NEXT_BUILD_CPUS=1 ICMS_DEPLOY_MODE=dedicated next build",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation next lint",
     "test": "jest",
@@ -20,10 +21,15 @@
     "db:setup": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/dbSetup.ts",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation PAYLOAD_MIGRATING=true tsx scripts/seed.ts",
     "seed:edusuite": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seedEdusuite.ts",
+    "import:educare-local": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/importEducareLocal.ts",
     "db:push:edusuite": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/pushEdusuiteSchema.ts",
     "seed:icms": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seedIcms.ts",
+    "seed:icms-standalone": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seedIcmsStandalone.ts",
+    "reset:icms-superadmin": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/resetIcmsSuperAdminPassword.ts",
     "seed:icms-pages": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seedIcmsPages.ts",
     "db:push:icms": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/pushIcmsSchema.ts",
+    "prepare:icms-standalone-brand": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/prepareIcmsStandaloneBrand.ts",
+    "build:icms-standalone": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/prepareIcmsStandaloneBrand.ts && cross-env ICMS_DEPLOY_MODE=standalone NEXT_BUILD_CPUS=1 \"NODE_OPTIONS=--no-deprecation --max-old-space-size=1536\" next build",
     "db:push:idstudio": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/pushIdstudioSchema.ts",
     "seed:idstudio": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/seedIdStudio.ts",
     "localize:icms-images": "cross-env NODE_OPTIONS=--no-deprecation tsx scripts/localizeIcmsImages.ts",
@@ -39,6 +45,7 @@
     "adhan": "^4.4.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.0.0",
+    "autoprefixer": "^10.4.20",
     "cross-env": "^7.0.3",
     "dotenv": "^16.4.7",
     "graphql": "^16.8.1",
@@ -48,12 +55,15 @@
     "payload": "3.82.1",
     "pdf-lib": "^1.17.1",
     "pg": "^8.22.0",
+    "postcss": "^8.4.49",
     "qrcode": "^1.5.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "recharts": "^2.15.4",
     "sharp": "0.33.5",
-    "tailwind-merge": "^2.5.4"
+    "tailwind-merge": "^2.5.4",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.6.3",
@@ -63,15 +73,11 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.6",
     "@types/react-dom": "^19.0.2",
-    "autoprefixer": "^10.4.20",
     "eslint": "^9.18.0",
     "eslint-config-next": "15.4.11",
     "jest": "^30.0.0",
     "jest-environment-jsdom": "^30.0.0",
-    "postcss": "^8.4.49",
-    "tailwindcss": "^3.4.17",
-    "tsx": "^4.21.0",
-    "typescript": "^5.7.2"
+    "tsx": "^4.21.0"
   },
   "overrides": {
     "sharp": "0.33.5"

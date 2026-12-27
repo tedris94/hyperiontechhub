@@ -7,12 +7,26 @@ export type ReportCardSubject = {
   grade: string
   points?: number
   remark?: string
+  term1?: number | null
+  term2?: number | null
+  term3?: number | null
+  caTotal?: number | null
+  examScore?: number | null
+  firstTerm?: number | null
+  secondTerm?: number | null
+  cumulative?: number | null
 }
+
+export type ReportCardTemplate = 'generic' | 'bos-legacy' | 'hmis-arabic-rtl'
 
 export type ReportCardPayload = {
   schoolName: string
   schoolAddress?: string
+  schoolPhone?: string
+  schoolEmail?: string
+  logoUrl?: string
   primaryColor?: string
+  secondaryColor?: string
   principalName?: string
   principalSignatureUrl?: string
   classTeacherName?: string
@@ -34,16 +48,26 @@ export type ReportCardPayload = {
   principalRemark?: string
   gradingScale: GradeBand[]
   ratings?: Array<{ label: string; value: string }>
+  template: ReportCardTemplate
+  locale: 'en' | 'ar'
+  textDirection: 'ltr' | 'rtl'
 }
 
 export function buildReportCardPayload(input: {
   school: {
     name: string
     address?: string | null
+    phone?: string | null
+    email?: string | null
+    logoUrl?: string | null
     primaryColor?: string | null
+    secondaryColor?: string | null
     principalName?: string | null
     principalSignatureUrl?: string | null
     gradingScale?: GradeBand[] | null
+    reportCardTemplate?: string | null
+    locale?: string | null
+    textDirection?: string | null
   }
   result: {
     studentName?: string | null
@@ -80,11 +104,23 @@ export function buildReportCardPayload(input: {
     (status === 'Passed'
       ? 'Promoted / satisfactory. Keep up the good work.'
       : 'Requires remedial support. Parents please follow up.')
+  const template = (['generic', 'bos-legacy', 'hmis-arabic-rtl'] as const).includes(
+    input.school.reportCardTemplate as ReportCardTemplate,
+  )
+    ? (input.school.reportCardTemplate as ReportCardTemplate)
+    : 'generic'
+  const locale = input.school.locale === 'ar' || template === 'hmis-arabic-rtl' ? 'ar' : 'en'
+  const textDirection =
+    input.school.textDirection === 'rtl' || template === 'hmis-arabic-rtl' ? 'rtl' : 'ltr'
 
   return {
     schoolName: input.school.name,
     schoolAddress: input.school.address || undefined,
+    schoolPhone: input.school.phone || undefined,
+    schoolEmail: input.school.email || undefined,
+    logoUrl: input.school.logoUrl || undefined,
     primaryColor: input.school.primaryColor || '#1A2BC2',
+    secondaryColor: input.school.secondaryColor || undefined,
     principalName: input.school.principalName || undefined,
     principalSignatureUrl: input.school.principalSignatureUrl || undefined,
     classTeacherName: input.classTeacher?.title,
@@ -102,6 +138,14 @@ export function buildReportCardPayload(input: {
       grade: s.grade || '',
       points: s.points,
       remark: s.remark,
+      term1: s.term1 ?? null,
+      term2: s.term2 ?? null,
+      term3: s.term3 ?? null,
+      caTotal: s.caTotal ?? null,
+      examScore: s.examScore ?? null,
+      firstTerm: s.firstTerm ?? null,
+      secondTerm: s.secondTerm ?? null,
+      cumulative: s.cumulative ?? null,
     })),
     totalScore: input.result.totalScore ?? undefined,
     average: input.result.average ?? undefined,
@@ -114,5 +158,8 @@ export function buildReportCardPayload(input: {
     ratings: (input.result.ratings || [])
       .filter((r) => r.label)
       .map((r) => ({ label: String(r.label), value: String(r.value || '') })),
+    template,
+    locale,
+    textDirection,
   }
 }

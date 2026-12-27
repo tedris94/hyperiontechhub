@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { apiErrorMessage, idstudioFetch } from '@/lib/idstudio/client'
+import { apiErrorMessage, idstudioDownload, idstudioFetch } from '@/lib/idstudio/client'
+import SignaturePad from '@/components/idstudio/SignaturePad'
+import { parseCustomFieldDefs, type CustomFieldDef } from '@/lib/idstudio/customFields'
 
 type Page = 'dashboard' | 'employees' | 'designer' | 'templates' | 'brandkit' | 'generated' | 'settings' | 'reports'
 
@@ -16,6 +18,11 @@ interface EmployeeDoc {
   jobTitle?: string
   status?: string
   photoUrl?: string
+  address?: string
+  emergencyContact?: string
+  middleName?: string
+  holderSignatureUrl?: string
+  customFields?: Record<string, string>
   department?: { id: string | number; name: string } | string | number | null
 }
 
@@ -31,6 +38,9 @@ const EMPTY_FORM = {
   email: '',
   phone: '',
   jobTitle: '',
+  middleName: '',
+  address: '',
+  emergencyContact: '',
   departmentId: '',
 }
 
@@ -47,16 +57,21 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
   const [selected, setSelected] = useState<EmployeeDoc | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const [csvFile, setCsvFile] = useState<File | null>(null)
+  const [customDefs, setCustomDefs] = useState<CustomFieldDef[]>([])
+  const [customValues, setCustomValues] = useState<Record<string, string>>({})
+  const [signatureTarget, setSignatureTarget] = useState<EmployeeDoc | null>(null)
 
   const load = async (query = q) => {
     setLoading(true)
     try {
-      const [emps, depts] = await Promise.all([
+      const [emps, depts, me] = await Promise.all([
         idstudioFetch<{ docs: EmployeeDoc[] }>(`/api/idstudio/v1/employees?limit=100&q=${encodeURIComponent(query)}`),
         idstudioFetch<{ departments: Dept[] }>('/api/idstudio/v1/departments'),
+        idstudioFetch<{ organization: { customFieldDefs?: unknown } | null }>('/api/idstudio/v1/me'),
       ])
       setDocs(emps.docs || [])
       setDepartments(depts.departments || [])
+      setCustomDefs(parseCustomFieldDefs(me.organization?.customFieldDefs))
       setError('')
     } catch (e) {
       setError(apiErrorMessage(e))
@@ -78,6 +93,7 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
   const openCreate = () => {
     setEditing(null)
     setForm(EMPTY_FORM)
+    setCustomValues({})
     setPhotoFile(null)
     setShowAdd(true)
   }
@@ -91,8 +107,12 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
       email: emp.email || '',
       phone: emp.phone || '',
       jobTitle: emp.jobTitle || '',
+      middleName: emp.middleName || '',
+      address: emp.address || '',
+      emergencyContact: emp.emergencyContact || '',
       departmentId: typeof emp.department === 'object' && emp.department ? String(emp.department.id) : String(emp.department || ''),
     })
+    setCustomValues(emp.customFields || {})
     setPhotoFile(null)
     setShowAdd(true)
   }
@@ -106,7 +126,11 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
         email: form.email,
         phone: form.phone,
         jobTitle: form.jobTitle,
+        middleName: form.middleName,
+        address: form.address,
+        emergencyContact: form.emergencyContact,
         departmentId: form.departmentId || undefined,
+        customFields: customValues,
       }
       const saved = editing
         ? await idstudioFetch<{ doc: EmployeeDoc }>(`/api/idstudio/v1/employees/${editing.id}`, {
@@ -123,6 +147,7 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
         await idstudioFetch(`/api/idstudio/v1/employees/${saved.doc.id}/photo`, { method: 'POST', body: fd })
       }
       setShowAdd(false)
+      setSignatureTarget(saved.doc)
       await load()
     } catch (e) {
       setError(apiErrorMessage(e))
@@ -149,6 +174,9 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
         email: 'email',
         phone: 'phone',
         jobTitle: 'jobtitle',
+        middleName: 'middlename',
+        address: 'address',
+        emergencyContact: 'emergencycontact',
       }),
     )
     try {
@@ -171,6 +199,7 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
           <p className="text-sm text-[#9CA3B0]">{docs.length} people in this workspace</p>
         </div>
         <div className="flex gap-2">
+          <button onClick={() => void idstudioDownload('/api/idstudio/v1/employees/template', 'idstudio-employee-template.csv')} className="px-4 py-2 border border-[#E2E6F0] rounded-xl text-sm">Export template</button>
           <button onClick={() => setImportOpen(true)} className="px-4 py-2 border border-[#E2E6F0] rounded-xl text-sm">Import CSV</button>
           <button onClick={openCreate} className="px-4 py-2 bg-[#1A2BC2] text-white rounded-xl text-sm font-semibold">Add Employee</button>
         </div>
@@ -223,15 +252,19 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
 
       {showAdd ? (
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setShowAdd(false)}>
-          <div className="bg-white rounded-2xl p-6 w-full max-w-lg space-y-3" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-lg space-y-3 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-display font-bold text-lg">{editing ? 'Edit employee' : 'Add employee'}</h3>
-            {(['employeeNumber', 'firstName', 'lastName', 'email', 'phone', 'jobTitle'] as const).map((key) => (
-              <input key={key} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder={key} className="w-full px-3 py-2 border border-[#E2E6F0] rounded-xl text-sm" />
+            <button type="button" onClick={() => void idstudioDownload('/api/idstudio/v1/employees/template', 'idstudio-employee-template.csv')} className="text-xs text-[#1A2BC2]">Download employee CSV template</button>
+            {(['employeeNumber', 'firstName', 'middleName', 'lastName', 'email', 'phone', 'jobTitle', 'address', 'emergencyContact'] as const).map((key) => (
+              <input key={key} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} placeholder={key} dir={/[\u0600-\u06FF]/.test(form[key]) ? 'rtl' : 'ltr'} className="w-full px-3 py-2 border border-[#E2E6F0] rounded-xl text-sm" style={{ fontFamily: /[\u0600-\u06FF]/.test(form[key]) ? "'Noto Naskh Arabic', sans-serif" : undefined }} />
             ))}
             <select value={form.departmentId} onChange={(e) => setForm({ ...form, departmentId: e.target.value })} className="w-full px-3 py-2 border border-[#E2E6F0] rounded-xl text-sm">
               <option value="">No department</option>
               {departments.map((d) => <option key={String(d.id)} value={String(d.id)}>{d.name}</option>)}
             </select>
+            {customDefs.map((field) => (
+              <input key={field.key} value={customValues[field.key] || ''} onChange={(e) => setCustomValues({ ...customValues, [field.key]: e.target.value })} placeholder={field.label} className="w-full px-3 py-2 border border-[#E2E6F0] rounded-xl text-sm" />
+            ))}
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setPhotoFile(e.target.files?.[0] || null)} className="text-sm" />
             <div className="flex justify-end gap-2 pt-2">
               <button onClick={() => setShowAdd(false)} className="px-4 py-2 text-sm">Cancel</button>
@@ -245,9 +278,35 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setImportOpen(false)}>
           <div className="bg-white rounded-2xl p-6 w-full max-w-md space-y-3" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-display font-bold">Import CSV</h3>
-            <p className="text-xs text-[#6B7080]">Headers: employeeNumber, firstName, lastName, email, phone, jobTitle</p>
+            <p className="text-xs text-[#6B7080]">Download the template, fill it, then import. Arabic names are supported.</p>
+            <button type="button" onClick={() => void idstudioDownload('/api/idstudio/v1/employees/template', 'idstudio-employee-template.csv')} className="text-xs text-[#1A2BC2]">Export template</button>
             <input type="file" accept=".csv,text/csv" onChange={(e) => setCsvFile(e.target.files?.[0] || null)} />
             <button onClick={() => void importCsv()} className="px-4 py-2 bg-[#1A2BC2] text-white rounded-xl text-sm">Import</button>
+          </div>
+        </div>
+      ) : null}
+
+      {signatureTarget ? (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={() => setSignatureTarget(null)}>
+          <div className="bg-white rounded-2xl p-6 w-full max-w-lg space-y-3" onClick={(e) => e.stopPropagation()}>
+            <h3 className="font-display font-bold text-lg">Holder signature · {signatureTarget.displayName}</h3>
+            <SignaturePad
+              label="Upload or sign on the canvas"
+              valueUrl={signatureTarget.holderSignatureUrl}
+              onSave={async ({ file, dataUrl }) => {
+                if (file) {
+                  const fd = new FormData()
+                  fd.append('file', file)
+                  const res = await idstudioFetch<{ doc: EmployeeDoc }>(`/api/idstudio/v1/employees/${signatureTarget.id}/signature`, { method: 'POST', body: fd })
+                  setSignatureTarget(res.doc)
+                } else if (dataUrl) {
+                  const res = await idstudioFetch<{ doc: EmployeeDoc }>(`/api/idstudio/v1/employees/${signatureTarget.id}/signature`, { method: 'POST', body: JSON.stringify({ dataUrl }) })
+                  setSignatureTarget(res.doc)
+                }
+                await load()
+              }}
+            />
+            <button onClick={() => setSignatureTarget(null)} className="px-4 py-2 text-sm">Done</button>
           </div>
         </div>
       ) : null}
@@ -259,6 +318,7 @@ export default function Employees({ onNavigate }: { onNavigate: (page: Page) => 
             <p className="text-sm text-[#6B7080]">{selected.jobTitle} · {selected.employeeNumber}</p>
             <p className="text-sm">{selected.email}</p>
             <div className="flex gap-2">
+              <button onClick={() => { setSignatureTarget(selected); setSelected(null) }} className="px-4 py-2 border rounded-xl text-sm">Signature</button>
               <button onClick={() => onNavigate('designer')} className="px-4 py-2 bg-[#1A2BC2] text-white rounded-xl text-sm">Design card</button>
               <button onClick={() => { setSelected(null); onNavigate('generated') }} className="px-4 py-2 border rounded-xl text-sm">Generate card</button>
               <button onClick={() => void archive(selected)} className="px-4 py-2 text-red-600 text-sm">Archive</button>

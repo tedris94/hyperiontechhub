@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { getLeaders, getPageContent } from '@/lib/icms/content'
+import type { Leader } from '@/lib/icms/types'
 import PageHero from '@/components/icms/PageHero'
 import LeaderPhoto from './LeaderPhoto'
+import { ANAS_LEADERS } from '@/lib/icms/anas-governance'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -17,13 +19,19 @@ export default async function LeadershipPage({ params }: Props) {
   const doc = await getTenantBySlug(slug)
   if (!doc) notFound()
   const tenant = mapTenantDoc(doc)
-  const [leaders, page] = await Promise.all([getLeaders(doc.id), getPageContent(doc.id, 'leadership')])
+  const [storedLeaders, page] = await Promise.all([getLeaders(doc.id), getPageContent(doc.id, 'leadership')])
+  const leaders: Leader[] =
+    slug === 'anas-bn-malik' && storedLeaders.length === 0
+      ? ANAS_LEADERS.map((leader) => ({ ...leader }))
+      : storedLeaders
 
-  const groups = (['imam', 'director', 'committee'] as const).map((category) => ({
-    category,
-    title: labels[category],
-    people: leaders.filter((l) => l.category === category),
-  }))
+  const groups = (['imam', 'director', 'committee'] as const)
+    .map((category) => ({
+      category,
+      title: labels[category],
+      people: leaders.filter((l) => l.category === category),
+    }))
+    .filter((group) => group.people.length > 0)
 
   return (
     <>

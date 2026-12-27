@@ -20,12 +20,21 @@ export async function GET(req: NextRequest, ctx: Ctx) {
     collection: 'schools',
     id: access.school.id,
     depth: 0,
-    user,
-    overrideAccess: isPlatformAdmin(user),
+    overrideAccess: true,
   })
 
+  const safe = { ...(school as unknown as Record<string, unknown>) }
+  const emailer = { ...((safe.emailer as Record<string, unknown>) || {}) }
+  const whatsapp = { ...((safe.whatsapp as Record<string, unknown>) || {}) }
+  emailer.brevoApiKeySet = Boolean(emailer.brevoApiKey)
+  whatsapp.accessTokenSet = Boolean(whatsapp.accessToken)
+  delete emailer.brevoApiKey
+  delete whatsapp.accessToken
+  safe.emailer = emailer
+  safe.whatsapp = whatsapp
+
   return NextResponse.json({
-    school,
+    school: safe,
     membership: access.membership
       ? { schoolRole: access.membership.schoolRole, status: access.membership.status }
       : null,
@@ -66,6 +75,17 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
     'principalAutoRemark',
     'passMark',
     'address',
+    'logoUrl',
+    'secondaryColor',
+    'registrationPrefix',
+    'locale',
+    'textDirection',
+    'reportCardTemplate',
+    'caScheme',
+    'blacklistEnabled',
+    'emailer',
+    'whatsapp',
+    'ocr',
   ] as const
 
   const data: Record<string, unknown> = {}
@@ -74,12 +94,26 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   }
 
   const payload = await getPayloadSingleton()
+  const incomingEmailer = data.emailer as Record<string, unknown> | undefined
+  const incomingWhatsapp = data.whatsapp as Record<string, unknown> | undefined
+  if (incomingEmailer && !incomingEmailer.brevoApiKey) delete incomingEmailer.brevoApiKey
+  if (incomingWhatsapp && !incomingWhatsapp.accessToken) delete incomingWhatsapp.accessToken
+
   const school = await payload.update({
     collection: 'schools',
     id: access.school.id,
     data,
     user,
-    overrideAccess: isPlatformAdmin(user),
+    overrideAccess: true,
   })
-  return NextResponse.json({ school })
+  const safe = { ...(school as unknown as Record<string, unknown>) }
+  const emailer = { ...((safe.emailer as Record<string, unknown>) || {}) }
+  const whatsapp = { ...((safe.whatsapp as Record<string, unknown>) || {}) }
+  emailer.brevoApiKeySet = Boolean(emailer.brevoApiKey)
+  whatsapp.accessTokenSet = Boolean(whatsapp.accessToken)
+  delete emailer.brevoApiKey
+  delete whatsapp.accessToken
+  safe.emailer = emailer
+  safe.whatsapp = whatsapp
+  return NextResponse.json({ school: safe })
 }

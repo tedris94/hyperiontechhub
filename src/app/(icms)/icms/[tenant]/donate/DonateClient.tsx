@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import type { DonateFund, PageContent, TenantConfig } from '@/lib/icms/types'
 import PageHero from '@/components/icms/PageHero'
+import { ANAS_DONATION_ACCOUNTS } from '@/lib/icms/anas-governance'
 
 type Frequency = 'One-Off' | 'Monthly' | 'Quarterly' | 'Yearly'
 type PayMethod = 'transfer' | 'paystack' | null
@@ -79,7 +80,17 @@ export default function DonateClient({
   const [verifyNote, setVerifyNote] = useState('')
 
   const amount = useMemo(() => parseAmount(selectedPreset, custom), [selectedPreset, custom])
-  const bank = tenant.bank
+  const isAnas = tenant.slug === 'anas-bn-malik'
+  const waqfGift = /waqf/i.test(purpose)
+  const bank =
+    isAnas && waqfGift
+      ? {
+          bankName: ANAS_DONATION_ACCOUNTS.waqf.bankName,
+          accountName: ANAS_DONATION_ACCOUNTS.waqf.accountName,
+          accountNumber: ANAS_DONATION_ACCOUNTS.waqf.accountNumber,
+          transferNote: 'Use Waqf in the transfer narration.',
+        }
+      : tenant.bank
   const hasBank = Boolean(bank?.bankName && bank?.accountName && bank?.accountNumber)
   const paystackEnabled = Boolean(tenant.paystackEnabled)
 
@@ -177,6 +188,48 @@ export default function DonateClient({
     }
   }
 
+  // Public visitors see account numbers only until Paystack keys are saved in admin Settings.
+  // The payment form, Paystack API, and dashboard donation/Waqf tools stay in place.
+  if (tenant.slug === 'anas-bn-malik' && !paystackEnabled) {
+    const accounts = [ANAS_DONATION_ACCOUNTS.waqf, ANAS_DONATION_ACCOUNTS.centre]
+    return (
+      <>
+        <PageHero
+          tenant={tenant}
+          patterned
+          title={page?.heroTitle || 'Donate'}
+          subtitle="Please transfer to the account that matches your gift. Waqf contributions use the Waqf Fund account. Every other donation uses the Centre account."
+        />
+        <section className="bg-[color:var(--icms-ivory)] px-8 py-16">
+          <div className="mx-auto grid w-full max-w-[960px] gap-6 md:grid-cols-2">
+            {accounts.map((account) => (
+              <article key={account.accountNumber} className="border border-[color:var(--icms-gold)]/30 bg-white p-6">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[color:var(--icms-gold)]">
+                  {account.label}
+                </p>
+                <p className="icms-display mt-3 text-2xl text-[color:var(--icms-forest)]">{account.bankName}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[color:var(--icms-charcoal)]">{account.accountName}</p>
+                <p className="mt-2 text-xl tracking-wide text-[color:var(--icms-charcoal)]">{account.accountNumber}</p>
+                <button
+                  type="button"
+                  className="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--icms-emerald)] hover:underline"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(account.accountNumber)
+                  }}
+                >
+                  Copy account number
+                </button>
+              </article>
+            ))}
+          </div>
+          <p className="mx-auto mt-8 max-w-[960px] text-sm leading-relaxed text-[color:var(--icms-warm-gray)]">
+            Use your name and the purpose of the gift (for example Waqf, Zakah, or Sadaqah) as the transfer narration.
+          </p>
+        </section>
+      </>
+    )
+  }
+
   return (
     <>
       <PageHero
@@ -188,6 +241,23 @@ export default function DonateClient({
           'Every act of giving, however small, is recorded with Allah. Give with sincerity.'
         }
       />
+
+      {isAnas ? (
+        <section className="bg-white px-8 py-10">
+          <div className="mx-auto grid w-full max-w-[960px] gap-6 md:grid-cols-2">
+            {[ANAS_DONATION_ACCOUNTS.waqf, ANAS_DONATION_ACCOUNTS.centre].map((account) => (
+              <article key={account.accountNumber} className="border border-[color:var(--icms-gold)]/30 bg-[color:var(--icms-ivory)] p-6">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[color:var(--icms-gold)]">
+                  {account.label}
+                </p>
+                <p className="icms-display mt-3 text-2xl text-[color:var(--icms-forest)]">{account.bankName}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[color:var(--icms-charcoal)]">{account.accountName}</p>
+                <p className="mt-2 text-xl tracking-wide text-[color:var(--icms-charcoal)]">{account.accountNumber}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <section className="bg-[color:var(--icms-ivory)] px-8 py-20">
         <div className="mx-auto grid w-full max-w-[1280px] items-start gap-16 md:grid-cols-[1.2fr_0.8fr] md:gap-20">

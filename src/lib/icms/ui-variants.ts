@@ -135,5 +135,10 @@ export function resolveHomeSectionOrder(
 }
 
 export function tenantSubdomainHost(slug: string): string {
-  return `${slug}.hyperiontechhub.com`
+  // Lazy import avoided — apex comes from public-base (standalone-aware).
+  const apex =
+    process.env.ICMS_PLATFORM_APEX?.trim() ||
+    process.env.NEXT_PUBLIC_ICMS_PLATFORM_APEX?.trim() ||
+    'hyperiontechhub.com'
+  return `${slug}.${apex.toLowerCase()}`
 }

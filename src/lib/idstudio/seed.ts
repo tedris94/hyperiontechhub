@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 import { generateVerificationToken } from '@/lib/idstudio/services/audit'
-import { STARTER_DESIGN, SYSTEM_TEMPLATE_DESIGNS, designWithColors } from '@/lib/idstudio/designs'
+import { STARTER_DESIGN, SYSTEM_TEMPLATE_DESIGNS, designForSystemTemplate, designUsesLegacyBack } from '@/lib/idstudio/designs'
 
 const DEFAULT_DESIGN = STARTER_DESIGN
 
@@ -11,6 +11,7 @@ async function upsertPlan(
     name: string
     employeeLimit: number
     priceMonthly: number
+    priceYearly: number
   },
 ) {
   const existing = await payload.find({
@@ -137,25 +138,29 @@ export async function seedIdStudio(payload: Payload) {
     key: 'starter',
     name: 'Starter',
     employeeLimit: 50,
-    priceMonthly: 15000,
+    priceMonthly: 6500,
+    priceYearly: 62400,
   })
   await upsertPlan(payload, {
     key: 'professional',
     name: 'Professional',
     employeeLimit: 500,
-    priceMonthly: 45000,
+    priceMonthly: 12500,
+    priceYearly: 120000,
   })
   await upsertPlan(payload, {
     key: 'business',
     name: 'Business',
     employeeLimit: -1,
-    priceMonthly: 120000,
+    priceMonthly: 25000,
+    priceYearly: 240000,
   })
   await upsertPlan(payload, {
     key: 'enterprise',
     name: 'Enterprise',
     employeeLimit: -1,
     priceMonthly: 0,
+    priceYearly: 0,
   })
 
   let systemTmpl: { id: string | number } | null = null
@@ -168,7 +173,7 @@ export async function seedIdStudio(payload: Payload) {
       limit: 1,
       overrideAccess: true,
     })
-    const design = designWithColors(spec.primary, spec.secondary, spec.accent)
+    const design = designForSystemTemplate(spec)
     if (existing.docs[0]) {
       const versions = await payload.find({
         collection: 'idstudio-template-versions',
@@ -177,8 +182,8 @@ export async function seedIdStudio(payload: Payload) {
         limit: 1,
         overrideAccess: true,
       })
-      const current = versions.docs[0]?.design as { front?: unknown[] } | undefined
-      if (!current?.front || current.front.length < 5) {
+      const current = versions.docs[0]?.design as { front?: unknown[]; back?: Array<{ id?: string }> } | undefined
+      if (!current?.front || current.front.length < 5 || designUsesLegacyBack(current as never) || !(current.back || []).some((item) => item.id === 'back-holder-sign')) {
         await payload.create({
           collection: 'idstudio-template-versions',
           data: {
@@ -356,8 +361,8 @@ export async function seedIdStudio(payload: Payload) {
         limit: 1,
         overrideAccess: true,
       })
-      const current = existingVersions.docs[0]?.design as { front?: unknown[] } | undefined
-      if (!current?.front || current.front.length < 5) {
+      const current = existingVersions.docs[0]?.design as { front?: unknown[]; back?: unknown[] } | undefined
+      if (!current?.front || current.front.length < 5 || designUsesLegacyBack(current as never)) {
         const nextVersion = ((orgTmpl as { currentVersion?: number }).currentVersion || 1) + 1
         await payload.create({
           collection: 'idstudio-template-versions',

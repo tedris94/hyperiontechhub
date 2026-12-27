@@ -264,8 +264,110 @@ async function main() {
     status: 'approved',
   })
 
-  console.log('EduSuite Educare-parity seed complete. Open /edusuite/demo-academy')
+  await seedLiveTenants(payload, admin.docs[0]?.id)
+  console.log('EduSuite Educare-parity seed complete. Open /edusuite, /edusuite/bos, /edusuite/hmis')
   process.exit(0)
+}
+
+async function seedLiveTenants(
+  payload: Awaited<ReturnType<typeof getPayloadForSeed>>,
+  adminUserId?: string | number,
+) {
+  const tenants = [
+    {
+      name: 'Bright Olivelight Schools',
+      slug: 'bos',
+      schoolType: 'private',
+      city: 'Abuja',
+      state: 'FCT',
+      locale: 'en',
+      textDirection: 'ltr',
+      reportCardTemplate: 'bos-legacy',
+      registrationPrefix: 'BOS/19/',
+      blacklistEnabled: true,
+      currentTerm: '3RD TERM EXAM',
+      currentSession: '2025/2026',
+      primaryColor: '#1A2BC2',
+      emailer: {
+        subject: 'Academic Results - {student_name} - Class {class} - {exam} - {year}',
+        useSmtp: true,
+      },
+    },
+    {
+      name: 'Haqqul Mubeen Islamic Schools',
+      slug: 'hmis',
+      schoolType: 'islamic',
+      city: 'Abuja',
+      state: 'FCT',
+      locale: 'ar',
+      textDirection: 'rtl',
+      reportCardTemplate: 'hmis-arabic-rtl',
+      registrationPrefix: 'HMIS/2025/',
+      blacklistEnabled: false,
+      currentTerm: '1ST TERM EXAM',
+      currentSession: '2026/2027',
+      primaryColor: '#0D4D3A',
+      emailer: {
+        subject: 'Academic Results - {student_name} - Class {class} - {exam} - {year}',
+        useSmtp: true,
+      },
+      ocr: { enabled: true, model: 'gemini-3.5-flash-lite' },
+    },
+  ] as const
+
+  for (const tenant of tenants) {
+    const existing = await payload.find({
+      collection: 'schools',
+      where: { slug: { equals: tenant.slug } },
+      limit: 1,
+      overrideAccess: true,
+    })
+    const data = {
+      ...tenant,
+      status: 'active' as const,
+      passMark: 40,
+      caScheme: { term1Max: 20, term2Max: 20, term3Max: 20, examMax: 40 },
+      gradingScale: DEFAULT_GRADING_SCALE,
+      examTerms: [{ name: '1ST TERM EXAM' }, { name: '2ND TERM EXAM' }, { name: '3RD TERM EXAM' }],
+      academicYears: [{ name: '2024/2025' }, { name: '2025/2026' }, { name: '2026/2027' }],
+    }
+    let schoolId: string | number
+    if (existing.totalDocs > 0) {
+      schoolId = existing.docs[0].id
+      await payload.update({
+        collection: 'schools',
+        id: schoolId,
+        data: data as never,
+        overrideAccess: true,
+      })
+      console.log('Updated school:', tenant.slug)
+    } else {
+      const created = await payload.create({
+        collection: 'schools',
+        data: data as never,
+        overrideAccess: true,
+      })
+      schoolId = created.id
+      console.log('Created school:', tenant.slug)
+    }
+    if (adminUserId) {
+      const mem = await payload.find({
+        collection: 'school-memberships',
+        where: {
+          and: [{ user: { equals: adminUserId } }, { school: { equals: schoolId } }],
+        },
+        limit: 1,
+        overrideAccess: true,
+      })
+      if (mem.totalDocs === 0) {
+        await payload.create({
+          collection: 'school-memberships',
+          data: { user: adminUserId, school: schoolId, schoolRole: 'owner', status: 'active' },
+          overrideAccess: true,
+        })
+      }
+    }
+  }
 }
 
 main().catch((error) => {

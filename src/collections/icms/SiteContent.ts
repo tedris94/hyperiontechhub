@@ -16,6 +16,8 @@ const pageKeys = [
   { label: 'Khutba', value: 'khutba' },
   { label: 'Zakah', value: 'zakah' },
   { label: 'Ramadan', value: 'ramadan' },
+  { label: 'Terms of Service', value: 'terms' },
+  { label: 'Privacy Policy', value: 'privacy' },
 ] as const
 
 function whenPage(...keys: string[]) {
@@ -58,19 +60,23 @@ export const IcmsPages: CollectionConfig = makeTenantScopedCollection(
     {
       name: 'introHeading',
       type: 'text',
-      admin: { condition: whenPage('home', 'about', 'mosque', 'waqf', 'donate', 'contact') },
+      admin: {
+        condition: whenPage('home', 'about', 'mosque', 'waqf', 'donate', 'contact', 'terms', 'privacy'),
+      },
     },
     {
       name: 'introBody',
       type: 'textarea',
-      admin: { condition: whenPage('home', 'about', 'mosque', 'waqf', 'donate', 'contact') },
+      admin: {
+        condition: whenPage('home', 'about', 'mosque', 'waqf', 'donate', 'contact', 'terms', 'privacy'),
+      },
     },
     {
       ...titleBodyArray,
       name: 'blocks',
       admin: {
-        description: 'Story / explainer blocks (About, Waqf steps, etc.)',
-        condition: whenPage('about', 'waqf', 'home'),
+        description: 'Story / explainer blocks (About, Waqf steps, legal sections, etc.)',
+        condition: whenPage('about', 'waqf', 'home', 'terms', 'privacy'),
       },
     },
     {

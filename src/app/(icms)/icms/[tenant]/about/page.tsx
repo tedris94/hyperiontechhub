@@ -345,12 +345,17 @@ export default async function AboutPage({ params }: Props) {
                 {
                   href: 'zakah',
                   label: 'Zakah Sub-Committee',
-                  blurb: 'Zakah collection and distribution (full details forthcoming).',
+                  blurb: 'Zakah collection, Shariah disbursement, and oversight of Zakah-funded projects.',
                 },
                 {
                   href: 'islamiyyah',
                   label: 'Islamiya Governing Board',
                   blurb: 'Curriculum oversight and mobilising resources for the Centre.',
+                },
+                {
+                  href: 'finance',
+                  label: 'Finance Sub-Committee',
+                  blurb: 'Mobilising financial resources to support the Centre’s activities.',
                 },
               ].map((item) => (
                 <Link
@@ -366,20 +371,6 @@ export default async function AboutPage({ params }: Props) {
                   </p>
                 </Link>
               ))}
-              <div
-                className="border border-dashed border-[color:var(--icms-gold)]/30 bg-white/60 p-5 opacity-80"
-                aria-disabled
-              >
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-[color:var(--icms-warm-gray)]">
-                  Coming soon
-                </p>
-                <h3 className="icms-display mt-2 text-lg uppercase text-[color:var(--icms-forest)]">
-                  Finance Sub-Committee
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--icms-warm-gray)]">
-                  Mobilising financial resources to support the Centre’s activities.
-                </p>
-              </div>
             </div>
           </div>
         </section>

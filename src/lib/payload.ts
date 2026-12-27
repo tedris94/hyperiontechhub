@@ -29,6 +29,7 @@ export async function getPayloadSingleton() {
       return getPayload({ config: payloadConfig, cron: false })
     })().catch((error) => {
       cachedPromise = null
+      console.error('[payload] init failed', error instanceof Error ? error.stack || error.message : error)
       throw error
     })
   }

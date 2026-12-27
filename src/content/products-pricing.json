@@ -189,9 +189,9 @@
     "audience": "Built for HR teams, schools, security firms, and membership organizations that need branded employee and visitor ID cards with QR verification.",
     "setupFeeNgn": { "min": 250000, "max": 1500000, "note": "Depends on branding, bulk import, print workflow, and dedicated vs SaaS deployment" },
     "subscription": {
-      "perMonthNgn": { "min": 15000, "max": 120000 },
-      "annualNgn": { "min": 150000, "max": 1200000 },
-      "note": "Starter (50 employees) · Professional (500) · Business (unlimited) · Enterprise (dedicated)"
+      "perMonthNgn": { "min": 6500, "max": 25000 },
+      "annualNgn": { "min": 62400, "max": 240000 },
+      "note": "Starter ₦6,500/mo · Professional ₦12,500/mo · Business ₦25,000/mo or ₦240,000/year · Enterprise dedicated"
     },
     "moduleGroups": [
       {
@@ -207,6 +207,6 @@
         ]
       }
     ],
-    "appUrl": "/idstudio"
+    "appUrl": "https://idstudio.hyperiontechhub.com"
   }
 }

@@ -5,11 +5,13 @@ import {
   filterPlatformRoleOptions,
   platformRoleOptions,
 } from '@/lib/roleCatalog'
+import { SESSION_IDLE_SECONDS } from '@/lib/session'
 
 export const Users: CollectionConfig = {
   slug: 'users',
   auth: {
-    tokenExpiration: 7200,
+    // Short JWT; renewed on dashboard activity until the absolute session cap.
+    tokenExpiration: SESSION_IDLE_SECONDS,
     cookies: {
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'Lax',

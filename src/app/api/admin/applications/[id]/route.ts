@@ -3,7 +3,11 @@ import { authorizeCapability } from '@/lib/dashboardAuth'
 import { toApplicationResponse } from '@/lib/applicationApi'
 import { notifyApplicantOfApplicationStatus } from '@/lib/applicationEmails'
 import type { ApplicationStatus } from '@/lib/applicationRef'
-import { formatApplicationRef } from '@/lib/applicationRef'
+import {
+  formatApplicationRef,
+  isApplicationStatus,
+  normalizeApplicationStatus,
+} from '@/lib/applicationRef'
 import { resolveMediaFromDoc } from '@/lib/mediaUrl'
 import { getPayloadSingleton } from '@/lib/payload'
 
@@ -43,13 +47,11 @@ export async function PUT(request: Request, { params }: RouteContext) {
     const { id } = await params
     const body = (await request.json()) as {
       status?: ApplicationStatus
+      fullName?: string
+      email?: string
+      phone?: string
+      coverLetter?: string
       resendNotification?: boolean
-    }
-    if (
-      !body.status ||
-      !['pending', 'shortlisted', 'approved', 'rejected'].includes(body.status)
-    ) {
-      return NextResponse.json({ error: 'Valid status is required.' }, { status: 400 })
     }
 
     const payload = await getPayloadSingleton()
@@ -60,14 +62,49 @@ export async function PUT(request: Request, { params }: RouteContext) {
       overrideAccess: true,
     })
 
-    const previousStatus = existing.status as ApplicationStatus
-    const updated = await payload.update({
-      collection: 'applications',
-      id: parseId(id),
-      data: { status: body.status },
-      depth: 1,
-      overrideAccess: true,
-    })
+    const data: Record<string, unknown> = {}
+    if (typeof body.fullName === 'string' && body.fullName.trim()) {
+      data.fullName = body.fullName.trim()
+    }
+    if (typeof body.email === 'string' && body.email.trim()) {
+      data.email = body.email.trim()
+    }
+    if (typeof body.phone === 'string' && body.phone.trim()) {
+      data.phone = body.phone.trim()
+    }
+    if (typeof body.coverLetter === 'string') {
+      data.coverLetter = body.coverLetter.trim()
+    }
+
+    const previousStatus = normalizeApplicationStatus(existing.status as string)
+    let nextStatus = previousStatus
+    if (body.status !== undefined) {
+      if (!isApplicationStatus(body.status)) {
+        return NextResponse.json({ error: 'Valid status is required.' }, { status: 400 })
+      }
+      nextStatus = body.status
+      data.status = nextStatus
+    }
+
+    if (Object.keys(data).length === 0 && !body.resendNotification) {
+      return NextResponse.json({ error: 'No changes provided.' }, { status: 400 })
+    }
+
+    const updated =
+      Object.keys(data).length > 0
+        ? await payload.update({
+            collection: 'applications',
+            id: parseId(id),
+            data,
+            depth: 1,
+            overrideAccess: true,
+          })
+        : await payload.findByID({
+            collection: 'applications',
+            id: parseId(id),
+            depth: 1,
+            overrideAccess: true,
+          })
 
     const applicationRef =
       updated.applicationRef ?? existing.applicationRef ?? formatApplicationRef(updated.id)
@@ -78,11 +115,11 @@ export async function PUT(request: Request, { params }: RouteContext) {
           ? String(updated.job.title ?? '')
           : '')) || 'your application'
 
-    const statusChanged = body.status !== previousStatus
+    const statusChanged = nextStatus !== previousStatus
     const shouldNotifyApplicant =
       Boolean(updated.email) &&
       (body.resendNotification === true ||
-        (statusChanged && body.status !== 'pending'))
+        (statusChanged && nextStatus !== 'pending'))
 
     let emailSent = false
     let emailError: string | undefined
@@ -94,7 +131,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
           applicantName: updated.fullName,
           jobTitle,
           applicationRef,
-          status: body.status,
+          status: nextStatus,
         })
         emailSent = true
       } catch (err) {

@@ -49,6 +49,10 @@ export default function Verification({ token: tokenProp }: { token?: string }) {
 
   const status = result?.result || ''
   const ok = status === 'VALID'
+  const verifyUrl =
+    typeof window !== 'undefined' && (tokenProp || input)
+      ? `${window.location.origin}${window.location.pathname.startsWith('/idstudio') ? '/idstudio' : ''}/verify/${encodeURIComponent(extractToken(tokenProp || input))}`
+      : ''
 
   return (
     <div className="min-h-screen bg-[#F8F9FC] flex items-center justify-center p-6">
@@ -71,6 +75,15 @@ export default function Verification({ token: tokenProp }: { token?: string }) {
                 <div>{result.public.employeeId} · {result.public.jobTitle}</div>
                 <div>{result.public.organization}</div>
                 <div>Card {result.public.cardNumber}</div>
+              </div>
+            ) : null}
+            {ok && verifyUrl ? (
+              <div className="mt-4 flex justify-center">
+                <img
+                  src={`/api/idstudio/v1/qr?value=${encodeURIComponent(verifyUrl)}`}
+                  alt="Verification QR code"
+                  className="h-36 w-36 rounded-xl border border-[#BBF7D0] bg-white p-2"
+                />
               </div>
             ) : null}
           </div>

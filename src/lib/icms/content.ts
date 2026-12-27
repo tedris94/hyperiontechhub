@@ -141,10 +141,9 @@ export async function getCommitteeMembers(
       collection: 'icms-committee-members',
       where: { tenant: { equals: tenantId(tenantIdValue) } },
       sort: 'sortOrder',
-      limit: 200,
+      limit: 500,
       overrideAccess: true,
     })
-    if (!result.docs.length) return fallbackCommitteeMembers
     return result.docs.map((d) => mapCommitteeDoc(d as unknown as Record<string, unknown>))
   } catch {
     return fallbackCommitteeMembers
@@ -157,6 +156,46 @@ export async function getPublicCommitteeMembers(
 ): Promise<CommitteeMember[]> {
   const all = await getCommitteeMembers(tenantIdValue)
   return all.filter((m) => m.status === 'active' && m.showOnPublic !== false)
+}
+
+/**
+ * Public roster for one governance body.
+ * The saved committee list is the source of truth, including an empty list.
+ * Fallback names are used only when the roster cannot be read.
+ */
+export async function getGovernanceRoster(
+  tenantIdValue: string | number,
+  committeeType: CommitteeMember['committeeType'],
+  fallback: { name: string; role: string; note?: string }[],
+): Promise<{ name: string; role: string; note?: string }[]> {
+  if (!isPayloadEnabled() || String(tenantIdValue).startsWith('fallback')) {
+    return fallback
+  }
+  try {
+    const payload = await getPayloadSingleton()
+    const result = await payload.find({
+      collection: 'icms-committee-members',
+      where: {
+        and: [
+          { tenant: { equals: tenantId(tenantIdValue) } },
+          { committeeType: { equals: committeeType } },
+        ],
+      },
+      sort: 'sortOrder',
+      limit: 200,
+      overrideAccess: true,
+    })
+    return result.docs
+      .map((d) => mapCommitteeDoc(d as unknown as Record<string, unknown>))
+      .filter((m) => m.status === 'active' && m.showOnPublic !== false)
+      .map((m) => ({
+        name: m.name,
+        role: m.roleTitle,
+        note: m.bio,
+      }))
+  } catch {
+    return fallback
+  }
 }
 
 export async function getEvents(
@@ -296,7 +335,10 @@ export async function getWaqfProjects(tenantIdValue: string | number): Promise<W
   }))
 }
 
-export async function getDonations(tenantIdValue: string | number): Promise<DonationTxn[]> {
+export async function getDonations(
+  tenantIdValue: string | number,
+  limit = 100,
+): Promise<DonationTxn[]> {
   if (!isPayloadEnabled() || String(tenantIdValue).startsWith('fallback')) {
     return fallbackDonations
   }
@@ -305,7 +347,7 @@ export async function getDonations(tenantIdValue: string | number): Promise<Dona
     collection: 'icms-donations',
     where: { tenant: { equals: tenantId(tenantIdValue) } },
     sort: '-donatedAt',
-    limit: 100,
+    limit,
     overrideAccess: true,
   })
   return result.docs.map((d) => ({
@@ -387,7 +429,10 @@ export async function getDashboardCounts(tenantIdValue: string | number) {
     getIslamiyyahClasses(tenantIdValue),
   ])
   return {
-    donationTotal: dons.reduce((s, d) => s + d.amount, 0),
+    // Only settled gifts count — pending / failed attempts are not income.
+    donationTotal: dons
+      .filter((d) => !d.status || d.status === 'Completed')
+      .reduce((s, d) => s + d.amount, 0),
     eventCount: evts.length,
     articleCount: arts.length,
     classCount: classes.length,

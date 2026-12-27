@@ -10,6 +10,7 @@ interface CardDoc {
   verificationToken?: string
   employee?: { displayName?: string; employeeNumber?: string } | string | number
   frontAsset?: { url?: string } | string | number | null
+  backAsset?: { url?: string } | string | number | null
 }
 
 interface EmployeeDoc { id: string | number; displayName: string }
@@ -25,6 +26,7 @@ export default function GeneratedCards() {
   const [employeeId, setEmployeeId] = useState('')
   const [templateId, setTemplateId] = useState('')
   const [selected, setSelected] = useState<string[]>([])
+  const [previewSide, setPreviewSide] = useState<'front' | 'back'>('front')
 
   const load = async () => {
     try {
@@ -73,6 +75,9 @@ export default function GeneratedCards() {
 
   const frontUrl = (card: CardDoc) =>
     card.frontAsset && typeof card.frontAsset === 'object' ? card.frontAsset.url : undefined
+  const backUrl = (card: CardDoc) =>
+    card.backAsset && typeof card.backAsset === 'object' ? card.backAsset.url : undefined
+  const sideUrl = (card: CardDoc, side: 'front' | 'back') => (side === 'back' ? backUrl(card) : frontUrl(card))
 
   return (
     <div className="p-6 space-y-5">
@@ -105,12 +110,16 @@ export default function GeneratedCards() {
               <input type="checkbox" checked={selected.includes(String(card.id))} onChange={(e) => setSelected((prev) => e.target.checked ? [...prev, String(card.id)] : prev.filter((id) => id !== String(card.id)))} />
               Select
             </label>
-            {frontUrl(card) ? <img src={frontUrl(card)} alt="" className="w-full rounded-xl border" /> : <div className="h-40 bg-[#F8F9FC] rounded-xl" />}
+            <div className="grid grid-cols-2 gap-2">
+              {frontUrl(card) ? <img src={frontUrl(card)} alt="Front" className="w-full rounded-xl border" /> : <div className="h-40 bg-[#F8F9FC] rounded-xl" />}
+              {backUrl(card) ? <img src={backUrl(card)} alt="Back" className="w-full rounded-xl border" /> : <div className="h-40 bg-[#F8F9FC] rounded-xl flex items-center justify-center text-[10px] text-[#9CA3B0]">No back yet</div>}
+            </div>
             <div className="font-semibold text-sm">{empName(card)}</div>
             <div className="text-xs text-[#9CA3B0] font-mono">{card.cardNumber} · {card.status}</div>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setPreview(card)} className="text-xs text-[#1A2BC2]">Preview</button>
-              <button onClick={() => void idstudioDownload(`/api/idstudio/v1/cards/${card.id}/download?format=png`, `${card.cardNumber}.png`)} className="text-xs">PNG</button>
+              <button onClick={() => { setPreview(card); setPreviewSide('front') }} className="text-xs text-[#1A2BC2]">Preview</button>
+              <button onClick={() => void idstudioDownload(`/api/idstudio/v1/cards/${card.id}/download?format=png&side=front`, `${card.cardNumber}-front.png`)} className="text-xs">PNG front</button>
+              <button onClick={() => void idstudioDownload(`/api/idstudio/v1/cards/${card.id}/download?format=png&side=back`, `${card.cardNumber}-back.png`)} className="text-xs">PNG back</button>
               <button onClick={() => void idstudioDownload(`/api/idstudio/v1/cards/${card.id}/download?format=pdf`, `${card.cardNumber}.pdf`)} className="text-xs">PDF</button>
               {card.verificationToken ? <a className="text-xs" href={`/idstudio/verify/${card.verificationToken}`} target="_blank">Verify</a> : null}
               <button onClick={async () => { await idstudioFetch(`/api/idstudio/v1/cards/${card.id}`, { method: 'POST', body: JSON.stringify({ action: 'revoke' }) }); await load() }} className="text-xs text-red-600">Revoke</button>
@@ -122,7 +131,11 @@ export default function GeneratedCards() {
       {preview ? (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-6" onClick={() => setPreview(null)}>
           <div className="bg-white rounded-2xl p-6 max-w-sm" onClick={(e) => e.stopPropagation()}>
-            {frontUrl(preview) ? <img src={frontUrl(preview)} alt="" className="w-full rounded-xl" /> : null}
+            <div className="flex gap-2 mb-3">
+              <button onClick={() => setPreviewSide('front')} className={`px-3 py-1 rounded-lg text-xs ${previewSide === 'front' ? 'bg-[#1A2BC2] text-white' : 'border'}`}>Front</button>
+              <button onClick={() => setPreviewSide('back')} className={`px-3 py-1 rounded-lg text-xs ${previewSide === 'back' ? 'bg-[#1A2BC2] text-white' : 'border'}`}>Back</button>
+            </div>
+            {sideUrl(preview, previewSide) ? <img src={sideUrl(preview, previewSide)} alt="" className="w-full rounded-xl" /> : <p className="text-sm text-[#9CA3B0]">This side has not been rendered yet. Generate the card again.</p>}
             <button onClick={() => setPreview(null)} className="mt-4 text-sm">Close</button>
           </div>
         </div>

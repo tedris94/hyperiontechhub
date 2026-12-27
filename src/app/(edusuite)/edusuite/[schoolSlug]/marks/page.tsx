@@ -15,6 +15,10 @@ type ScoreRow = {
   student: string | number
   studentName: string
   rollNo: string
+  term1: string
+  term2: string
+  term3: string
+  examScore: string
   score: string
   grade?: string
 }
@@ -95,6 +99,10 @@ export default function MarkSheetPage() {
             student: st.id,
             studentName: st.title || '',
             rollNo: st.rollNo || '',
+            term1: prev?.term1 != null ? String(prev.term1) : '',
+            term2: prev?.term2 != null ? String(prev.term2) : '',
+            term3: prev?.term3 != null ? String(prev.term3) : '',
+            examScore: prev?.examScore != null ? String(prev.examScore) : '',
             score: prev?.score != null ? String(prev.score) : '',
             grade: prev?.grade,
           }
@@ -232,7 +240,11 @@ export default function MarkSheetPage() {
               <tr>
                 <th className="px-4 py-3">Roll</th>
                 <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Score (or ABS)</th>
+                <th className="px-4 py-3">CA 1</th>
+                <th className="px-4 py-3">CA 2</th>
+                <th className="px-4 py-3">CA 3</th>
+                <th className="px-4 py-3">Exam</th>
+                <th className="px-4 py-3">Total / ABS</th>
                 <th className="px-4 py-3">Grade</th>
               </tr>
             </thead>
@@ -241,9 +253,21 @@ export default function MarkSheetPage() {
                 <tr key={String(row.student)} className="border-t">
                   <td className="px-4 py-2">{row.rollNo || '—'}</td>
                   <td className="px-4 py-2 font-medium">{row.studentName}</td>
+                  {(['term1', 'term2', 'term3', 'examScore'] as const).map((field) => (
+                    <td key={field} className="px-4 py-2">
+                      <input
+                        className="border rounded px-2 py-1 w-16"
+                        value={row[field]}
+                        onChange={(e) => {
+                          const v = e.target.value
+                          setRows((prev) => prev.map((r, idx) => (idx === i ? { ...r, [field]: v } : r)))
+                        }}
+                      />
+                    </td>
+                  ))}
                   <td className="px-4 py-2">
                     <input
-                      className="border rounded px-2 py-1 w-24"
+                      className="border rounded px-2 py-1 w-20"
                       value={row.score}
                       onChange={(e) => {
                         const v = e.target.value

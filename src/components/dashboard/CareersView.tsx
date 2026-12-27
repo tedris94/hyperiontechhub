@@ -1,8 +1,20 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { DashboardLayout } from './DashboardLayout'
-import { Briefcase, Plus, Edit, Trash2, MapPin, DollarSign, Clock, X, Save } from 'lucide-react'
+import {
+  Briefcase,
+  Plus,
+  Edit,
+  Trash2,
+  MapPin,
+  DollarSign,
+  Clock,
+  X,
+  Save,
+  FileText,
+} from 'lucide-react'
 import { slugFromJobTitle } from '@/lib/jobApi'
 import { useAuth } from '@/contexts/AuthContext'
 
@@ -16,6 +28,7 @@ type Job = {
   salaryRange: string
   description: string
   requirements: string[]
+  responsibilities: string[]
   postedDate?: string | null
   status: 'active' | 'closed'
 }
@@ -29,6 +42,7 @@ type FormState = {
   salaryRange: string
   description: string
   requirementsText: string
+  responsibilitiesText: string
   postedDate: string
   status: 'active' | 'closed'
 }
@@ -46,6 +60,7 @@ const EMPTY_FORM: FormState = {
   salaryRange: '',
   description: '',
   requirementsText: '',
+  responsibilitiesText: '',
   postedDate: new Date().toISOString().slice(0, 16),
   status: 'active',
 }
@@ -71,6 +86,7 @@ function jobToForm(job: Job): FormState {
     salaryRange: job.salaryRange,
     description: job.description,
     requirementsText: requirementsToText(job.requirements),
+    responsibilitiesText: requirementsToText(job.responsibilities ?? []),
     postedDate: job.postedDate
       ? new Date(job.postedDate).toISOString().slice(0, 16)
       : new Date().toISOString().slice(0, 16),
@@ -86,6 +102,7 @@ export function CareersView({ role }: CareersViewProps) {
   const [editingJob, setEditingJob] = useState<Job | null>(null)
   const [formData, setFormData] = useState<FormState>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
+  const [seeding, setSeeding] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [modalError, setModalError] = useState<string | null>(null)
 
@@ -158,6 +175,7 @@ export function CareersView({ role }: CareersViewProps) {
         salaryRange: formData.salaryRange.trim(),
         description: formData.description.trim(),
         requirements: textToRequirements(formData.requirementsText),
+        responsibilities: textToRequirements(formData.responsibilitiesText),
         postedDate: formData.postedDate
           ? new Date(formData.postedDate).toISOString()
           : new Date().toISOString(),
@@ -207,22 +225,53 @@ export function CareersView({ role }: CareersViewProps) {
     }
   }
 
+  async function handleSeedSampleJobs() {
+    setSeeding(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/admin/jobs/seed', {
+        method: 'POST',
+        credentials: 'include',
+      })
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { error?: string } | null
+        throw new Error(data?.error ?? 'Failed to seed sample jobs.')
+      }
+      await fetchJobs()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to seed sample jobs.')
+    } finally {
+      setSeeding(false)
+    }
+  }
+
   return (
     <DashboardLayout title="Careers Management" role={role}>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center gap-4">
           <div>
             <h2 className="text-2xl text-[#1a1f71] mb-2">Job Postings</h2>
             <p className="text-gray-600">Manage job openings and vacancies</p>
           </div>
-          <button
-            type="button"
-            onClick={handleAddNew}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1a1f71] to-[#2563eb] text-white rounded-xl hover:shadow-lg transition-all"
-          >
-            <Plus className="w-5 h-5" />
-            Post New Job
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {hasCap('applications.manage') && (
+              <Link
+                href="/dashboard/applications"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#1a1f71] px-4 py-3 text-sm text-[#1a1f71] hover:bg-slate-50"
+              >
+                <FileText className="w-4 h-4" />
+                Applications
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={handleAddNew}
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#1a1f71] to-[#2563eb] text-white rounded-xl hover:shadow-lg transition-all"
+            >
+              <Plus className="w-5 h-5" />
+              Post New Job
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -255,8 +304,19 @@ export function CareersView({ role }: CareersViewProps) {
             <div className="text-gray-500">Loading job postings...</div>
           </div>
         ) : jobs.length === 0 ? (
-          <div className="bg-white rounded-2xl shadow p-12 text-center text-gray-500">
-            No job postings yet. Click <span className="font-semibold">Post New Job</span> to create one.
+          <div className="bg-white rounded-2xl shadow p-12 text-center text-gray-500 space-y-4">
+            <p>
+              No job postings yet. Click <span className="font-semibold">Post New Job</span> to
+              create one, or seed the sample openings.
+            </p>
+            <button
+              type="button"
+              disabled={seeding}
+              onClick={() => void handleSeedSampleJobs()}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#2563eb] text-white rounded-xl hover:bg-[#1a1f71] disabled:opacity-60"
+            >
+              {seeding ? 'Seeding…' : 'Seed sample jobs'}
+            </button>
           </div>
         ) : (
           <div className="space-y-4">
@@ -459,6 +519,20 @@ export function CareersView({ role }: CareersViewProps) {
                   rows={4}
                   className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#2563eb] focus:outline-none resize-y"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm text-gray-700 mb-1">Responsibilities</label>
+                <textarea
+                  value={formData.responsibilitiesText}
+                  onChange={(e) =>
+                    setFormData({ ...formData, responsibilitiesText: e.target.value })
+                  }
+                  rows={5}
+                  placeholder="One responsibility per line"
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-[#2563eb] focus:outline-none resize-y"
+                />
+                <p className="mt-1 text-xs text-gray-500">Enter one responsibility per line.</p>
               </div>
 
               <div>

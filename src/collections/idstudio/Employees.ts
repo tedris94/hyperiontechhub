@@ -56,6 +56,7 @@ export const IdstudioAssets: CollectionConfig = {
     {
       name: 'fileData',
       type: 'textarea',
+      maxLength: 8_000_000,
       admin: { hidden: true },
       access: { read: () => false },
     },
@@ -87,6 +88,12 @@ export const IdstudioEmployees: CollectionConfig = {
       relationTo: 'idstudio-assets',
     },
     { name: 'photoUrl', type: 'text' },
+    {
+      name: 'holderSignature',
+      type: 'relationship',
+      relationTo: 'idstudio-assets',
+    },
+    { name: 'holderSignatureUrl', type: 'text' },
     {
       name: 'department',
       type: 'relationship',

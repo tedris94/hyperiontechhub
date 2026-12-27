@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
 
   // Re-sign a fresh token for the impersonator so expiry is healthy
   let restoreToken = impersonatorToken
-  let maxAge = 7200
+  let maxAge = 30 * 60
   try {
     const payload = await getPayloadSingleton()
     const collection = payload.collections.users
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
         email: String((impersonator as { email?: string }).email || ''),
         user: impersonator as never,
       })
-      const tokenExpiration = collection.config.auth?.tokenExpiration || 7200
+      const tokenExpiration = collection.config.auth?.tokenExpiration || 30 * 60
       const signed = await jwtSign({
         fieldsToSign,
         secret: payload.secret,

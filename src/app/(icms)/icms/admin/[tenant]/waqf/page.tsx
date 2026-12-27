@@ -1,7 +1,9 @@
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
-import { formatNaira, getWaqfProjects } from '@/lib/icms/content'
-import WaqfCrud from './WaqfCrud'
+import { getWaqfProjects } from '@/lib/icms/content'
+import WaqfManager, { type WaqfRow } from './WaqfManager'
+
+export const dynamic = 'force-dynamic'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -12,20 +14,18 @@ export default async function AdminWaqfPage({ params }: Props) {
   const tenant = mapTenantDoc(doc)
   const projects = await getWaqfProjects(doc.id)
 
-  const rows = projects.map((p) => ({
+  const rows: WaqfRow[] = projects.map((p) => ({
     id: p.id,
     title: p.title,
     summary: p.summary,
     description: p.description || '',
-    status: p.status,
-    progress: String(p.progress),
-    goalAmount: p.goalAmount != null ? String(p.goalAmount) : '',
-    raisedAmount: p.raisedAmount != null ? String(p.raisedAmount) : '',
-    progressLabel: `${p.progress}%`,
-    raisedLabel:
-      p.raisedAmount != null && p.goalAmount != null
-        ? `${formatNaira(p.raisedAmount)} / ${formatNaira(p.goalAmount)}`
-        : '—',
+    status: p.status || 'Active',
+    progress: p.progress,
+    goalAmount: p.goalAmount ?? null,
+    raisedAmount: p.raisedAmount ?? null,
+    updatesText: (p.updates || [])
+      .map((u) => (u.date ? `${u.date} | ${u.note}` : u.note))
+      .join('\n'),
   }))
 
   return (
@@ -33,11 +33,12 @@ export default async function AdminWaqfPage({ params }: Props) {
       <div>
         <h1 className="icms-display text-3xl text-[color:var(--icms-forest)]">Waqf projects</h1>
         <p className="mt-1 text-sm text-[color:var(--icms-warm-gray)]">
-          Projects and fundraising progress on the public Waqf page.
+          Manage projects, goals and fundraising progress shown on the public Waqf page and home page.
+          Add or deduct contributions, pause or archive a project, or reset totals to ₦0.
         </p>
       </div>
 
-      <WaqfCrud tenantSlug={tenant.slug} rows={rows} />
+      <WaqfManager tenantSlug={tenant.slug} projects={rows} />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import {
   formatNgn,
 } from '@/components/ProductPageShell'
 import pricing from '@/content/products-pricing.json'
+import { eduSuiteHref } from '@/lib/productOrigins'
 
 export const metadata = {
   title: 'Hyperion EduSuite | School OS — Hyperion Tech Hub',
@@ -21,7 +22,7 @@ export default function EduSuitePage() {
       badge="Flagship product · Schools"
       title={product.name}
       tagline={product.tagline}
-      primaryCta={{ label: 'Open EduSuite', href: '/edusuite' }}
+      primaryCta={{ label: 'Open EduSuite', href: eduSuiteHref() }}
       secondaryCta={{ label: 'See school case studies', href: '/portfolio' }}
     >
       <section className="py-20 bg-white">

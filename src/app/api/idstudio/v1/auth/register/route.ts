@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { applyAuthCookies } from '@/lib/idstudio/authCookies'
+import { sendWelcomeEmail } from '@/lib/idstudio/emails'
 
 export const dynamic = 'force-dynamic'
 
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
       collection: 'users',
       data: { email, password },
     })
+    void sendWelcomeEmail({ to: email, name: fullName })
     const response = NextResponse.json({ ok: true, user: { email, fullName } }, { status: 201 })
     if (login.token) applyAuthCookies(response, login.token)
     return response

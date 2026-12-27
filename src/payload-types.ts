@@ -75,6 +75,12 @@ export interface Config {
     'portfolio-items': PortfolioItem;
     jobs: Job;
     applications: Application;
+    employees: Employee;
+    'leave-requests': LeaveRequest;
+    'attendance-records': AttendanceRecord;
+    'performance-reviews': PerformanceReview;
+    'payroll-runs': PayrollRun;
+    payslips: Payslip;
     'contact-submissions': ContactSubmission;
     consultations: Consultation;
     'dashboard-roles': DashboardRole;
@@ -117,6 +123,8 @@ export interface Config {
     'edu-events': EduEvent;
     'edu-alumni': EduAlumnus;
     'edu-learning-materials': EduLearningMaterial;
+    'edu-payment-blacklist': EduPaymentBlacklist;
+    'edu-delivery-logs': EduDeliveryLog;
     'icms-tenants': IcmsTenant;
     'icms-memberships': IcmsMembership;
     'icms-articles': IcmsArticle;
@@ -132,6 +140,27 @@ export interface Config {
     'icms-facilities': IcmsFacility;
     'icms-donate-funds': IcmsDonateFund;
     'icms-contact-messages': IcmsContactMessage;
+    'idstudio-organizations': IdstudioOrganization;
+    'idstudio-memberships': IdstudioMembership;
+    'idstudio-departments': IdstudioDepartment;
+    'idstudio-branches': IdstudioBranch;
+    'idstudio-assets': IdstudioAsset;
+    'idstudio-employees': IdstudioEmployee;
+    'idstudio-templates': IdstudioTemplate;
+    'idstudio-template-versions': IdstudioTemplateVersion;
+    'idstudio-brand-kits': IdstudioBrandKit;
+    'idstudio-card-types': IdstudioCardType;
+    'idstudio-id-cards': IdstudioIdCard;
+    'idstudio-id-card-generations': IdstudioIdCardGeneration;
+    'idstudio-verification-records': IdstudioVerificationRecord;
+    'idstudio-domains': IdstudioDomain;
+    'idstudio-subscription-plans': IdstudioSubscriptionPlan;
+    'idstudio-subscriptions': IdstudioSubscription;
+    'idstudio-usage-records': IdstudioUsageRecord;
+    'idstudio-audit-logs': IdstudioAuditLog;
+    'idstudio-api-keys': IdstudioApiKey;
+    'idstudio-webhook-endpoints': IdstudioWebhookEndpoint;
+    'idstudio-notifications': IdstudioNotification;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -147,6 +176,12 @@ export interface Config {
     'portfolio-items': PortfolioItemsSelect<false> | PortfolioItemsSelect<true>;
     jobs: JobsSelect<false> | JobsSelect<true>;
     applications: ApplicationsSelect<false> | ApplicationsSelect<true>;
+    employees: EmployeesSelect<false> | EmployeesSelect<true>;
+    'leave-requests': LeaveRequestsSelect<false> | LeaveRequestsSelect<true>;
+    'attendance-records': AttendanceRecordsSelect<false> | AttendanceRecordsSelect<true>;
+    'performance-reviews': PerformanceReviewsSelect<false> | PerformanceReviewsSelect<true>;
+    'payroll-runs': PayrollRunsSelect<false> | PayrollRunsSelect<true>;
+    payslips: PayslipsSelect<false> | PayslipsSelect<true>;
     'contact-submissions': ContactSubmissionsSelect<false> | ContactSubmissionsSelect<true>;
     consultations: ConsultationsSelect<false> | ConsultationsSelect<true>;
     'dashboard-roles': DashboardRolesSelect<false> | DashboardRolesSelect<true>;
@@ -189,6 +224,8 @@ export interface Config {
     'edu-events': EduEventsSelect<false> | EduEventsSelect<true>;
     'edu-alumni': EduAlumniSelect<false> | EduAlumniSelect<true>;
     'edu-learning-materials': EduLearningMaterialsSelect<false> | EduLearningMaterialsSelect<true>;
+    'edu-payment-blacklist': EduPaymentBlacklistSelect<false> | EduPaymentBlacklistSelect<true>;
+    'edu-delivery-logs': EduDeliveryLogsSelect<false> | EduDeliveryLogsSelect<true>;
     'icms-tenants': IcmsTenantsSelect<false> | IcmsTenantsSelect<true>;
     'icms-memberships': IcmsMembershipsSelect<false> | IcmsMembershipsSelect<true>;
     'icms-articles': IcmsArticlesSelect<false> | IcmsArticlesSelect<true>;
@@ -204,6 +241,27 @@ export interface Config {
     'icms-facilities': IcmsFacilitiesSelect<false> | IcmsFacilitiesSelect<true>;
     'icms-donate-funds': IcmsDonateFundsSelect<false> | IcmsDonateFundsSelect<true>;
     'icms-contact-messages': IcmsContactMessagesSelect<false> | IcmsContactMessagesSelect<true>;
+    'idstudio-organizations': IdstudioOrganizationsSelect<false> | IdstudioOrganizationsSelect<true>;
+    'idstudio-memberships': IdstudioMembershipsSelect<false> | IdstudioMembershipsSelect<true>;
+    'idstudio-departments': IdstudioDepartmentsSelect<false> | IdstudioDepartmentsSelect<true>;
+    'idstudio-branches': IdstudioBranchesSelect<false> | IdstudioBranchesSelect<true>;
+    'idstudio-assets': IdstudioAssetsSelect<false> | IdstudioAssetsSelect<true>;
+    'idstudio-employees': IdstudioEmployeesSelect<false> | IdstudioEmployeesSelect<true>;
+    'idstudio-templates': IdstudioTemplatesSelect<false> | IdstudioTemplatesSelect<true>;
+    'idstudio-template-versions': IdstudioTemplateVersionsSelect<false> | IdstudioTemplateVersionsSelect<true>;
+    'idstudio-brand-kits': IdstudioBrandKitsSelect<false> | IdstudioBrandKitsSelect<true>;
+    'idstudio-card-types': IdstudioCardTypesSelect<false> | IdstudioCardTypesSelect<true>;
+    'idstudio-id-cards': IdstudioIdCardsSelect<false> | IdstudioIdCardsSelect<true>;
+    'idstudio-id-card-generations': IdstudioIdCardGenerationsSelect<false> | IdstudioIdCardGenerationsSelect<true>;
+    'idstudio-verification-records': IdstudioVerificationRecordsSelect<false> | IdstudioVerificationRecordsSelect<true>;
+    'idstudio-domains': IdstudioDomainsSelect<false> | IdstudioDomainsSelect<true>;
+    'idstudio-subscription-plans': IdstudioSubscriptionPlansSelect<false> | IdstudioSubscriptionPlansSelect<true>;
+    'idstudio-subscriptions': IdstudioSubscriptionsSelect<false> | IdstudioSubscriptionsSelect<true>;
+    'idstudio-usage-records': IdstudioUsageRecordsSelect<false> | IdstudioUsageRecordsSelect<true>;
+    'idstudio-audit-logs': IdstudioAuditLogsSelect<false> | IdstudioAuditLogsSelect<true>;
+    'idstudio-api-keys': IdstudioApiKeysSelect<false> | IdstudioApiKeysSelect<true>;
+    'idstudio-webhook-endpoints': IdstudioWebhookEndpointsSelect<false> | IdstudioWebhookEndpointsSelect<true>;
+    'idstudio-notifications': IdstudioNotificationsSelect<false> | IdstudioNotificationsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -628,6 +686,12 @@ export interface Job {
         id?: string | null;
       }[]
     | null;
+  responsibilities?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
   postedDate?: string | null;
   status?: ('active' | 'closed') | null;
   updatedAt: string;
@@ -647,7 +711,156 @@ export interface Application {
   phone: string;
   coverLetter?: string | null;
   resume?: (number | null) | Media;
-  status?: ('pending' | 'shortlisted' | 'approved' | 'rejected') | null;
+  status?: ('pending' | 'shortlisted' | 'interview' | 'offer' | 'rejected') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees".
+ */
+export interface Employee {
+  id: number;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  employeeCode?: string | null;
+  jobTitle: string;
+  department: string;
+  employmentType?: ('full_time' | 'part_time' | 'contract' | 'intern') | null;
+  status?: ('onboarding' | 'active' | 'on_leave' | 'terminated') | null;
+  startDate: string;
+  endDate?: string | null;
+  /**
+   * Source job application, if hired via careers
+   */
+  application?: (number | null) | Application;
+  /**
+   * Optional linked dashboard user account
+   */
+  user?: (number | null) | User;
+  manager?: (number | null) | Employee;
+  workLocation?: string | null;
+  /**
+   * Monthly base salary (used for payroll)
+   */
+  baseSalary?: number | null;
+  currency?: string | null;
+  bankName?: string | null;
+  bankAccount?: string | null;
+  bankCode?: string | null;
+  /**
+   * Optional overtime hourly rate
+   */
+  hourlyRate?: number | null;
+  notes?: string | null;
+  onboardingTasks?:
+    | {
+        title: string;
+        dueDate?: string | null;
+        completed?: boolean | null;
+        completedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leave-requests".
+ */
+export interface LeaveRequest {
+  id: number;
+  employee: number | Employee;
+  leaveType: 'annual' | 'sick' | 'unpaid' | 'other';
+  startDate: string;
+  endDate: string;
+  reason?: string | null;
+  status?: ('pending' | 'approved' | 'rejected' | 'cancelled') | null;
+  decisionNote?: string | null;
+  decidedBy?: string | null;
+  decidedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-records".
+ */
+export interface AttendanceRecord {
+  id: number;
+  employee: number | Employee;
+  workDate: string;
+  clockIn: string;
+  clockOut?: string | null;
+  status?: ('open' | 'closed' | 'missing_clock_out' | 'manual') | null;
+  source?: ('clock' | 'manual') | null;
+  notes?: string | null;
+  /**
+   * Computed minutes between clock in and out
+   */
+  totalMinutes?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "performance-reviews".
+ */
+export interface PerformanceReview {
+  id: number;
+  employee: number | Employee;
+  reviewerName: string;
+  periodLabel: string;
+  periodStart: string;
+  periodEnd: string;
+  overallRating: number;
+  strengths?: string | null;
+  improvements?: string | null;
+  goals?: string | null;
+  status?: ('draft' | 'submitted' | 'acknowledged') | null;
+  submittedAt?: string | null;
+  acknowledgedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-runs".
+ */
+export interface PayrollRun {
+  id: number;
+  label: string;
+  periodStart: string;
+  periodEnd: string;
+  status?: ('draft' | 'finalized' | 'paid') | null;
+  currency?: string | null;
+  notes?: string | null;
+  finalizedAt?: string | null;
+  paidAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payslips".
+ */
+export interface Payslip {
+  id: number;
+  payrollRun: number | PayrollRun;
+  employee: number | Employee;
+  baseSalary: number;
+  allowances?: number | null;
+  deductions?: number | null;
+  overtimeHours?: number | null;
+  overtimePay?: number | null;
+  attendanceDays?: number | null;
+  grossPay: number;
+  netPay: number;
+  currency?: string | null;
+  status?: ('draft' | 'finalized' | 'paid') | null;
+  notes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -718,6 +931,7 @@ export interface DashboardRole {
           | 'careers.manage'
           | 'applications.manage'
           | 'applications.delete'
+          | 'hr.manage'
           | 'cms.view'
           | 'cms.pages.view'
           | 'cms.pages.create'
@@ -1162,6 +1376,49 @@ export interface School {
   principalAutoRemark?: string | null;
   passMark?: number | null;
   settingsNotes?: string | null;
+  logoUrl?: string | null;
+  secondaryColor?: string | null;
+  registrationPrefix?: string | null;
+  locale?: ('en' | 'ar') | null;
+  textDirection?: ('ltr' | 'rtl') | null;
+  reportCardTemplate?: ('generic' | 'bos-legacy' | 'hmis-arabic-rtl') | null;
+  caScheme?: {
+    term1Max?: number | null;
+    term2Max?: number | null;
+    term3Max?: number | null;
+    examMax?: number | null;
+  };
+  blacklistEnabled?: boolean | null;
+  emailer?: {
+    fromName?: string | null;
+    fromEmail?: string | null;
+    subject?: string | null;
+    bodyTemplate?: string | null;
+    brevoApiKey?: string | null;
+    useSmtp?: boolean | null;
+  };
+  whatsapp?: {
+    enabled?: boolean | null;
+    accessToken?: string | null;
+    phoneNumberId?: string | null;
+    messageTemplate?: string | null;
+  };
+  ocr?: {
+    enabled?: boolean | null;
+    model?: string | null;
+  };
+  /**
+   * Optional per-role module overrides for this school.
+   */
+  roleCapabilities?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1181,6 +1438,10 @@ export interface SchoolMembership {
     | 'principal'
     | 'vice_principal'
     | 'teacher'
+    | 'form_teacher'
+    | 'exam_admin'
+    | 'class_admin'
+    | 'master_mistress'
     | 'accountant'
     | 'hr'
     | 'librarian'
@@ -1397,8 +1658,12 @@ export interface EduMark {
         student: number | EduStudent;
         studentName?: string | null;
         rollNo?: string | null;
+        term1?: string | null;
+        term2?: string | null;
+        term3?: string | null;
+        examScore?: string | null;
         /**
-         * Number or ABS
+         * Total or ABS
          */
         score?: string | null;
         grade?: string | null;
@@ -1428,10 +1693,18 @@ export interface EduResult {
   subjects?:
     | {
         name: string;
+        term1?: number | null;
+        term2?: number | null;
+        term3?: number | null;
+        caTotal?: number | null;
+        examScore?: number | null;
         score?: number | null;
         grade?: string | null;
         points?: number | null;
         remark?: string | null;
+        firstTerm?: number | null;
+        secondTerm?: number | null;
+        cumulative?: number | null;
         id?: string | null;
       }[]
     | null;
@@ -1696,6 +1969,42 @@ export interface EduLearningMaterial {
   courseLink?: string | null;
   file?: (number | null) | Media;
   description?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edu-payment-blacklist".
+ */
+export interface EduPaymentBlacklist {
+  id: number;
+  school: number | School;
+  title: string;
+  student?: (number | null) | EduStudent;
+  studentName?: string | null;
+  regiNo?: string | null;
+  className?: string | null;
+  year?: string | null;
+  reason?: string | null;
+  status?: ('active' | 'cleared') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edu-delivery-logs".
+ */
+export interface EduDeliveryLog {
+  id: number;
+  school: number | School;
+  title: string;
+  result?: (number | null) | EduResult;
+  student?: (number | null) | EduStudent;
+  studentName?: string | null;
+  channel: 'email' | 'whatsapp' | 'pdf';
+  recipient?: string | null;
+  status?: ('queued' | 'sent' | 'skipped' | 'failed') | null;
+  detail?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1999,7 +2308,22 @@ export interface IcmsCommitteeMember {
    * e.g. Chairperson, Secretary, Member
    */
   roleTitle: string;
-  committeeType: 'shurah' | 'hr' | 'waqf' | 'education' | 'outreach' | 'finance' | 'other';
+  committeeType:
+    | 'shurah'
+    | 'hr'
+    | 'waqf'
+    | 'education'
+    | 'outreach'
+    | 'finance'
+    | 'board'
+    | 'management'
+    | 'dawah'
+    | 'women-dawah'
+    | 'ramadan'
+    | 'zakah'
+    | 'islamiya'
+    | 'waqf-trustees'
+    | 'other';
   status: 'active' | 'inactive' | 'past';
   phone?: string | null;
   email?: string | null;
@@ -2162,13 +2486,15 @@ export interface IcmsPage {
     | 'islamiyyah'
     | 'khutba'
     | 'zakah'
-    | 'ramadan';
+    | 'ramadan'
+    | 'terms'
+    | 'privacy';
   heroTitle?: string | null;
   heroSubtitle?: string | null;
   introHeading?: string | null;
   introBody?: string | null;
   /**
-   * Story / explainer blocks (About, Waqf steps, etc.)
+   * Story / explainer blocks (About, Waqf steps, legal sections, etc.)
    */
   blocks?:
     | {
@@ -2321,6 +2647,548 @@ export interface IcmsContactMessage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-organizations".
+ */
+export interface IdstudioOrganization {
+  id: number;
+  name: string;
+  /**
+   * Workspace slug e.g. bright-olivelight
+   */
+  slug: string;
+  type?: ('company' | 'school' | 'ngo' | 'government' | 'other') | null;
+  logo?: (number | null) | Media;
+  logoUrl?: string | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  accentColor?: string | null;
+  website?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  customFieldDefs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  authorizedSignature?: (number | null) | IdstudioAsset;
+  authorizedSignatureUrl?: string | null;
+  authorizedOfficerName?: string | null;
+  country?: string | null;
+  timezone?: string | null;
+  status: 'active' | 'suspended' | 'trial' | 'cancelled';
+  deploymentType: 'SAAS' | 'DEDICATED';
+  deletedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-assets".
+ */
+export interface IdstudioAsset {
+  id: number;
+  organization: number | IdstudioOrganization;
+  storageKey: string;
+  mimeType: string;
+  size: number;
+  width?: number | null;
+  height?: number | null;
+  url?: string | null;
+  fileData?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-memberships".
+ */
+export interface IdstudioMembership {
+  id: number;
+  user: number | User;
+  organization: number | IdstudioOrganization;
+  role:
+    'PLATFORM_ADMIN' | 'ORGANIZATION_OWNER' | 'ORGANIZATION_ADMIN' | 'HR_MANAGER' | 'DESIGNER' | 'PRINTER' | 'VIEWER';
+  status: 'active' | 'invited' | 'suspended';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-departments".
+ */
+export interface IdstudioDepartment {
+  id: number;
+  organization: number | IdstudioOrganization;
+  name: string;
+  code?: string | null;
+  deletedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-branches".
+ */
+export interface IdstudioBranch {
+  id: number;
+  organization: number | IdstudioOrganization;
+  name: string;
+  code?: string | null;
+  address?: string | null;
+  deletedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-employees".
+ */
+export interface IdstudioEmployee {
+  id: number;
+  organization: number | IdstudioOrganization;
+  employeeNumber: string;
+  firstName: string;
+  middleName?: string | null;
+  lastName: string;
+  displayName: string;
+  email?: string | null;
+  phone?: string | null;
+  photo?: (number | null) | IdstudioAsset;
+  photoUrl?: string | null;
+  holderSignature?: (number | null) | IdstudioAsset;
+  holderSignatureUrl?: string | null;
+  department?: (number | null) | IdstudioDepartment;
+  branch?: (number | null) | IdstudioBranch;
+  jobTitle?: string | null;
+  employmentType?: ('FULL_TIME' | 'PART_TIME' | 'CONTRACT' | 'INTERN' | 'CONSULTANT') | null;
+  dateJoined?: string | null;
+  status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'TERMINATED' | 'ON_LEAVE' | 'ARCHIVED';
+  address?: string | null;
+  emergencyContact?: string | null;
+  customFields?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  deletedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-templates".
+ */
+export interface IdstudioTemplate {
+  id: number;
+  organization?: (number | null) | IdstudioOrganization;
+  name: string;
+  description?: string | null;
+  scope: 'SYSTEM' | 'ORGANIZATION';
+  cardType?:
+    | ('EMPLOYEE' | 'STAFF' | 'STUDENT' | 'MEMBERSHIP' | 'VISITOR' | 'CONTRACTOR' | 'EVENT' | 'VOLUNTEER' | 'CUSTOM')
+    | null;
+  orientation?: ('portrait' | 'landscape') | null;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  accentColor?: string | null;
+  previewUrl?: string | null;
+  currentVersion?: number | null;
+  duplicatedFrom?: (number | null) | IdstudioTemplate;
+  deletedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-template-versions".
+ */
+export interface IdstudioTemplateVersion {
+  id: number;
+  organization?: (number | null) | IdstudioOrganization;
+  template: number | IdstudioTemplate;
+  version: number;
+  /**
+   * Validated DesignDocument JSON (front/back elements)
+   */
+  design:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  notes?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-brand-kits".
+ */
+export interface IdstudioBrandKit {
+  id: number;
+  organization: number | IdstudioOrganization;
+  primaryColor?: string | null;
+  secondaryColor?: string | null;
+  accentColor?: string | null;
+  backgroundColor?: string | null;
+  textColor?: string | null;
+  fontDisplay?: string | null;
+  fontBody?: string | null;
+  logoUrl?: string | null;
+  logoWhiteUrl?: string | null;
+  faviconUrl?: string | null;
+  watermarkUrl?: string | null;
+  themes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-card-types".
+ */
+export interface IdstudioCardType {
+  id: number;
+  organization?: (number | null) | IdstudioOrganization;
+  key: string;
+  name: string;
+  description?: string | null;
+  defaultTemplate?: (number | null) | IdstudioTemplate;
+  fields?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  approvalRequired?: boolean | null;
+  expiryRequired?: boolean | null;
+  verificationEnabled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-id-cards".
+ */
+export interface IdstudioIdCard {
+  id: number;
+  organization: number | IdstudioOrganization;
+  employee: number | IdstudioEmployee;
+  template: number | IdstudioTemplate;
+  templateVersion: number | IdstudioTemplateVersion;
+  cardNumber: string;
+  verificationToken: string;
+  status:
+    | 'DRAFT'
+    | 'PENDING_APPROVAL'
+    | 'APPROVED'
+    | 'ACTIVE'
+    | 'EXPIRING'
+    | 'EXPIRED'
+    | 'SUSPENDED'
+    | 'LOST'
+    | 'REPLACED'
+    | 'REVOKED'
+    | 'ARCHIVED';
+  issueDate?: string | null;
+  expiryDate?: string | null;
+  frontAsset?: (number | null) | IdstudioAsset;
+  backAsset?: (number | null) | IdstudioAsset;
+  pdfAsset?: (number | null) | IdstudioAsset;
+  /**
+   * Frozen employee + brand + template data at generation time
+   */
+  snapshot?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  replacedBy?: (number | null) | IdstudioIdCard;
+  revokedAt?: string | null;
+  revokeReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-id-card-generations".
+ */
+export interface IdstudioIdCardGeneration {
+  id: number;
+  organization: number | IdstudioOrganization;
+  template: number | IdstudioTemplate;
+  employeeIds:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  status: 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED';
+  total?: number | null;
+  completed?: number | null;
+  failed?: number | null;
+  errorLog?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  cardIds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-verification-records".
+ */
+export interface IdstudioVerificationRecord {
+  id: number;
+  organization: number | IdstudioOrganization;
+  card: number | IdstudioIdCard;
+  token: string;
+  result: 'VALID' | 'EXPIRED' | 'REVOKED' | 'NOT_FOUND' | 'SUSPENDED';
+  ip?: string | null;
+  userAgent?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-domains".
+ */
+export interface IdstudioDomain {
+  id: number;
+  organization: number | IdstudioOrganization;
+  hostname: string;
+  verificationStatus?: ('pending' | 'verified' | 'failed') | null;
+  verificationToken: string;
+  sslStatus?: ('pending' | 'active' | 'error') | null;
+  isPrimary?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-subscription-plans".
+ */
+export interface IdstudioSubscriptionPlan {
+  id: number;
+  key: string;
+  name: string;
+  description?: string | null;
+  employeeLimit: number;
+  cardLimit?: number | null;
+  storageMbLimit?: number | null;
+  templateLimit?: number | null;
+  monthlyExportLimit?: number | null;
+  currency?: string | null;
+  priceMonthly?: number | null;
+  priceYearly?: number | null;
+  features?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-subscriptions".
+ */
+export interface IdstudioSubscription {
+  id: number;
+  organization: number | IdstudioOrganization;
+  plan: number | IdstudioSubscriptionPlan;
+  status?: ('trialing' | 'active' | 'past_due' | 'cancelled') | null;
+  currentPeriodEnd?: string | null;
+  providerCustomerId?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-usage-records".
+ */
+export interface IdstudioUsageRecord {
+  id: number;
+  organization: number | IdstudioOrganization;
+  metric: 'employees' | 'generatedCards' | 'storageBytes' | 'templates' | 'monthlyExports' | 'apiRequests';
+  value: number;
+  periodStart: string;
+  periodEnd?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-audit-logs".
+ */
+export interface IdstudioAuditLog {
+  id: number;
+  organization?: (number | null) | IdstudioOrganization;
+  actor?: (number | null) | User;
+  action: string;
+  resource?: string | null;
+  resourceId?: string | null;
+  ip?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-api-keys".
+ */
+export interface IdstudioApiKey {
+  id: number;
+  organization: number | IdstudioOrganization;
+  name: string;
+  keyHash: string;
+  keyPrefix: string;
+  scopes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastUsedAt?: string | null;
+  revokedAt?: string | null;
+  createdBy?: (number | null) | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-webhook-endpoints".
+ */
+export interface IdstudioWebhookEndpoint {
+  id: number;
+  organization: number | IdstudioOrganization;
+  url: string;
+  secretHash: string;
+  events:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  isActive?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-notifications".
+ */
+export interface IdstudioNotification {
+  id: number;
+  organization: number | IdstudioOrganization;
+  user?: (number | null) | User;
+  title: string;
+  body?: string | null;
+  channel?: ('in_app' | 'email' | 'sms' | 'whatsapp') | null;
+  readAt?: string | null;
+  metadata?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -2374,6 +3242,30 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'applications';
         value: number | Application;
+      } | null)
+    | ({
+        relationTo: 'employees';
+        value: number | Employee;
+      } | null)
+    | ({
+        relationTo: 'leave-requests';
+        value: number | LeaveRequest;
+      } | null)
+    | ({
+        relationTo: 'attendance-records';
+        value: number | AttendanceRecord;
+      } | null)
+    | ({
+        relationTo: 'performance-reviews';
+        value: number | PerformanceReview;
+      } | null)
+    | ({
+        relationTo: 'payroll-runs';
+        value: number | PayrollRun;
+      } | null)
+    | ({
+        relationTo: 'payslips';
+        value: number | Payslip;
       } | null)
     | ({
         relationTo: 'contact-submissions';
@@ -2544,6 +3436,14 @@ export interface PayloadLockedDocument {
         value: number | EduLearningMaterial;
       } | null)
     | ({
+        relationTo: 'edu-payment-blacklist';
+        value: number | EduPaymentBlacklist;
+      } | null)
+    | ({
+        relationTo: 'edu-delivery-logs';
+        value: number | EduDeliveryLog;
+      } | null)
+    | ({
         relationTo: 'icms-tenants';
         value: number | IcmsTenant;
       } | null)
@@ -2602,6 +3502,90 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'icms-contact-messages';
         value: number | IcmsContactMessage;
+      } | null)
+    | ({
+        relationTo: 'idstudio-organizations';
+        value: number | IdstudioOrganization;
+      } | null)
+    | ({
+        relationTo: 'idstudio-memberships';
+        value: number | IdstudioMembership;
+      } | null)
+    | ({
+        relationTo: 'idstudio-departments';
+        value: number | IdstudioDepartment;
+      } | null)
+    | ({
+        relationTo: 'idstudio-branches';
+        value: number | IdstudioBranch;
+      } | null)
+    | ({
+        relationTo: 'idstudio-assets';
+        value: number | IdstudioAsset;
+      } | null)
+    | ({
+        relationTo: 'idstudio-employees';
+        value: number | IdstudioEmployee;
+      } | null)
+    | ({
+        relationTo: 'idstudio-templates';
+        value: number | IdstudioTemplate;
+      } | null)
+    | ({
+        relationTo: 'idstudio-template-versions';
+        value: number | IdstudioTemplateVersion;
+      } | null)
+    | ({
+        relationTo: 'idstudio-brand-kits';
+        value: number | IdstudioBrandKit;
+      } | null)
+    | ({
+        relationTo: 'idstudio-card-types';
+        value: number | IdstudioCardType;
+      } | null)
+    | ({
+        relationTo: 'idstudio-id-cards';
+        value: number | IdstudioIdCard;
+      } | null)
+    | ({
+        relationTo: 'idstudio-id-card-generations';
+        value: number | IdstudioIdCardGeneration;
+      } | null)
+    | ({
+        relationTo: 'idstudio-verification-records';
+        value: number | IdstudioVerificationRecord;
+      } | null)
+    | ({
+        relationTo: 'idstudio-domains';
+        value: number | IdstudioDomain;
+      } | null)
+    | ({
+        relationTo: 'idstudio-subscription-plans';
+        value: number | IdstudioSubscriptionPlan;
+      } | null)
+    | ({
+        relationTo: 'idstudio-subscriptions';
+        value: number | IdstudioSubscription;
+      } | null)
+    | ({
+        relationTo: 'idstudio-usage-records';
+        value: number | IdstudioUsageRecord;
+      } | null)
+    | ({
+        relationTo: 'idstudio-audit-logs';
+        value: number | IdstudioAuditLog;
+      } | null)
+    | ({
+        relationTo: 'idstudio-api-keys';
+        value: number | IdstudioApiKey;
+      } | null)
+    | ({
+        relationTo: 'idstudio-webhook-endpoints';
+        value: number | IdstudioWebhookEndpoint;
+      } | null)
+    | ({
+        relationTo: 'idstudio-notifications';
+        value: number | IdstudioNotification;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -2920,6 +3904,12 @@ export interface JobsSelect<T extends boolean = true> {
         item?: T;
         id?: T;
       };
+  responsibilities?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
   postedDate?: T;
   status?: T;
   updatedAt?: T;
@@ -2939,6 +3929,134 @@ export interface ApplicationsSelect<T extends boolean = true> {
   coverLetter?: T;
   resume?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "employees_select".
+ */
+export interface EmployeesSelect<T extends boolean = true> {
+  fullName?: T;
+  email?: T;
+  phone?: T;
+  employeeCode?: T;
+  jobTitle?: T;
+  department?: T;
+  employmentType?: T;
+  status?: T;
+  startDate?: T;
+  endDate?: T;
+  application?: T;
+  user?: T;
+  manager?: T;
+  workLocation?: T;
+  baseSalary?: T;
+  currency?: T;
+  bankName?: T;
+  bankAccount?: T;
+  bankCode?: T;
+  hourlyRate?: T;
+  notes?: T;
+  onboardingTasks?:
+    | T
+    | {
+        title?: T;
+        dueDate?: T;
+        completed?: T;
+        completedAt?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leave-requests_select".
+ */
+export interface LeaveRequestsSelect<T extends boolean = true> {
+  employee?: T;
+  leaveType?: T;
+  startDate?: T;
+  endDate?: T;
+  reason?: T;
+  status?: T;
+  decisionNote?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attendance-records_select".
+ */
+export interface AttendanceRecordsSelect<T extends boolean = true> {
+  employee?: T;
+  workDate?: T;
+  clockIn?: T;
+  clockOut?: T;
+  status?: T;
+  source?: T;
+  notes?: T;
+  totalMinutes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "performance-reviews_select".
+ */
+export interface PerformanceReviewsSelect<T extends boolean = true> {
+  employee?: T;
+  reviewerName?: T;
+  periodLabel?: T;
+  periodStart?: T;
+  periodEnd?: T;
+  overallRating?: T;
+  strengths?: T;
+  improvements?: T;
+  goals?: T;
+  status?: T;
+  submittedAt?: T;
+  acknowledgedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payroll-runs_select".
+ */
+export interface PayrollRunsSelect<T extends boolean = true> {
+  label?: T;
+  periodStart?: T;
+  periodEnd?: T;
+  status?: T;
+  currency?: T;
+  notes?: T;
+  finalizedAt?: T;
+  paidAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payslips_select".
+ */
+export interface PayslipsSelect<T extends boolean = true> {
+  payrollRun?: T;
+  employee?: T;
+  baseSalary?: T;
+  allowances?: T;
+  deductions?: T;
+  overtimeHours?: T;
+  overtimePay?: T;
+  attendanceDays?: T;
+  grossPay?: T;
+  netPay?: T;
+  currency?: T;
+  status?: T;
+  notes?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3316,6 +4434,46 @@ export interface SchoolsSelect<T extends boolean = true> {
   principalAutoRemark?: T;
   passMark?: T;
   settingsNotes?: T;
+  logoUrl?: T;
+  secondaryColor?: T;
+  registrationPrefix?: T;
+  locale?: T;
+  textDirection?: T;
+  reportCardTemplate?: T;
+  caScheme?:
+    | T
+    | {
+        term1Max?: T;
+        term2Max?: T;
+        term3Max?: T;
+        examMax?: T;
+      };
+  blacklistEnabled?: T;
+  emailer?:
+    | T
+    | {
+        fromName?: T;
+        fromEmail?: T;
+        subject?: T;
+        bodyTemplate?: T;
+        brevoApiKey?: T;
+        useSmtp?: T;
+      };
+  whatsapp?:
+    | T
+    | {
+        enabled?: T;
+        accessToken?: T;
+        phoneNumberId?: T;
+        messageTemplate?: T;
+      };
+  ocr?:
+    | T
+    | {
+        enabled?: T;
+        model?: T;
+      };
+  roleCapabilities?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -3498,6 +4656,10 @@ export interface EduMarksSelect<T extends boolean = true> {
         student?: T;
         studentName?: T;
         rollNo?: T;
+        term1?: T;
+        term2?: T;
+        term3?: T;
+        examScore?: T;
         score?: T;
         grade?: T;
         id?: T;
@@ -3525,10 +4687,18 @@ export interface EduResultsSelect<T extends boolean = true> {
     | T
     | {
         name?: T;
+        term1?: T;
+        term2?: T;
+        term3?: T;
+        caTotal?: T;
+        examScore?: T;
         score?: T;
         grade?: T;
         points?: T;
         remark?: T;
+        firstTerm?: T;
+        secondTerm?: T;
+        cumulative?: T;
         id?: T;
       };
   totalScore?: T;
@@ -3771,6 +4941,40 @@ export interface EduLearningMaterialsSelect<T extends boolean = true> {
   courseLink?: T;
   file?: T;
   description?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edu-payment-blacklist_select".
+ */
+export interface EduPaymentBlacklistSelect<T extends boolean = true> {
+  school?: T;
+  title?: T;
+  student?: T;
+  studentName?: T;
+  regiNo?: T;
+  className?: T;
+  year?: T;
+  reason?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "edu-delivery-logs_select".
+ */
+export interface EduDeliveryLogsSelect<T extends boolean = true> {
+  school?: T;
+  title?: T;
+  result?: T;
+  student?: T;
+  studentName?: T;
+  channel?: T;
+  recipient?: T;
+  status?: T;
+  detail?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4139,6 +5343,368 @@ export interface IcmsContactMessagesSelect<T extends boolean = true> {
   subject?: T;
   message?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-organizations_select".
+ */
+export interface IdstudioOrganizationsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  type?: T;
+  logo?: T;
+  logoUrl?: T;
+  primaryColor?: T;
+  secondaryColor?: T;
+  accentColor?: T;
+  website?: T;
+  email?: T;
+  phone?: T;
+  address?: T;
+  customFieldDefs?: T;
+  authorizedSignature?: T;
+  authorizedSignatureUrl?: T;
+  authorizedOfficerName?: T;
+  country?: T;
+  timezone?: T;
+  status?: T;
+  deploymentType?: T;
+  deletedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-memberships_select".
+ */
+export interface IdstudioMembershipsSelect<T extends boolean = true> {
+  user?: T;
+  organization?: T;
+  role?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-departments_select".
+ */
+export interface IdstudioDepartmentsSelect<T extends boolean = true> {
+  organization?: T;
+  name?: T;
+  code?: T;
+  deletedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-branches_select".
+ */
+export interface IdstudioBranchesSelect<T extends boolean = true> {
+  organization?: T;
+  name?: T;
+  code?: T;
+  address?: T;
+  deletedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-assets_select".
+ */
+export interface IdstudioAssetsSelect<T extends boolean = true> {
+  organization?: T;
+  storageKey?: T;
+  mimeType?: T;
+  size?: T;
+  width?: T;
+  height?: T;
+  url?: T;
+  fileData?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-employees_select".
+ */
+export interface IdstudioEmployeesSelect<T extends boolean = true> {
+  organization?: T;
+  employeeNumber?: T;
+  firstName?: T;
+  middleName?: T;
+  lastName?: T;
+  displayName?: T;
+  email?: T;
+  phone?: T;
+  photo?: T;
+  photoUrl?: T;
+  holderSignature?: T;
+  holderSignatureUrl?: T;
+  department?: T;
+  branch?: T;
+  jobTitle?: T;
+  employmentType?: T;
+  dateJoined?: T;
+  status?: T;
+  address?: T;
+  emergencyContact?: T;
+  customFields?: T;
+  deletedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-templates_select".
+ */
+export interface IdstudioTemplatesSelect<T extends boolean = true> {
+  organization?: T;
+  name?: T;
+  description?: T;
+  scope?: T;
+  cardType?: T;
+  orientation?: T;
+  primaryColor?: T;
+  secondaryColor?: T;
+  accentColor?: T;
+  previewUrl?: T;
+  currentVersion?: T;
+  duplicatedFrom?: T;
+  deletedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-template-versions_select".
+ */
+export interface IdstudioTemplateVersionsSelect<T extends boolean = true> {
+  organization?: T;
+  template?: T;
+  version?: T;
+  design?: T;
+  notes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-brand-kits_select".
+ */
+export interface IdstudioBrandKitsSelect<T extends boolean = true> {
+  organization?: T;
+  primaryColor?: T;
+  secondaryColor?: T;
+  accentColor?: T;
+  backgroundColor?: T;
+  textColor?: T;
+  fontDisplay?: T;
+  fontBody?: T;
+  logoUrl?: T;
+  logoWhiteUrl?: T;
+  faviconUrl?: T;
+  watermarkUrl?: T;
+  themes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-card-types_select".
+ */
+export interface IdstudioCardTypesSelect<T extends boolean = true> {
+  organization?: T;
+  key?: T;
+  name?: T;
+  description?: T;
+  defaultTemplate?: T;
+  fields?: T;
+  approvalRequired?: T;
+  expiryRequired?: T;
+  verificationEnabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-id-cards_select".
+ */
+export interface IdstudioIdCardsSelect<T extends boolean = true> {
+  organization?: T;
+  employee?: T;
+  template?: T;
+  templateVersion?: T;
+  cardNumber?: T;
+  verificationToken?: T;
+  status?: T;
+  issueDate?: T;
+  expiryDate?: T;
+  frontAsset?: T;
+  backAsset?: T;
+  pdfAsset?: T;
+  snapshot?: T;
+  replacedBy?: T;
+  revokedAt?: T;
+  revokeReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-id-card-generations_select".
+ */
+export interface IdstudioIdCardGenerationsSelect<T extends boolean = true> {
+  organization?: T;
+  template?: T;
+  employeeIds?: T;
+  status?: T;
+  total?: T;
+  completed?: T;
+  failed?: T;
+  errorLog?: T;
+  cardIds?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-verification-records_select".
+ */
+export interface IdstudioVerificationRecordsSelect<T extends boolean = true> {
+  organization?: T;
+  card?: T;
+  token?: T;
+  result?: T;
+  ip?: T;
+  userAgent?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-domains_select".
+ */
+export interface IdstudioDomainsSelect<T extends boolean = true> {
+  organization?: T;
+  hostname?: T;
+  verificationStatus?: T;
+  verificationToken?: T;
+  sslStatus?: T;
+  isPrimary?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-subscription-plans_select".
+ */
+export interface IdstudioSubscriptionPlansSelect<T extends boolean = true> {
+  key?: T;
+  name?: T;
+  description?: T;
+  employeeLimit?: T;
+  cardLimit?: T;
+  storageMbLimit?: T;
+  templateLimit?: T;
+  monthlyExportLimit?: T;
+  currency?: T;
+  priceMonthly?: T;
+  priceYearly?: T;
+  features?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-subscriptions_select".
+ */
+export interface IdstudioSubscriptionsSelect<T extends boolean = true> {
+  organization?: T;
+  plan?: T;
+  status?: T;
+  currentPeriodEnd?: T;
+  providerCustomerId?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-usage-records_select".
+ */
+export interface IdstudioUsageRecordsSelect<T extends boolean = true> {
+  organization?: T;
+  metric?: T;
+  value?: T;
+  periodStart?: T;
+  periodEnd?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-audit-logs_select".
+ */
+export interface IdstudioAuditLogsSelect<T extends boolean = true> {
+  organization?: T;
+  actor?: T;
+  action?: T;
+  resource?: T;
+  resourceId?: T;
+  ip?: T;
+  metadata?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-api-keys_select".
+ */
+export interface IdstudioApiKeysSelect<T extends boolean = true> {
+  organization?: T;
+  name?: T;
+  keyHash?: T;
+  keyPrefix?: T;
+  scopes?: T;
+  lastUsedAt?: T;
+  revokedAt?: T;
+  createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-webhook-endpoints_select".
+ */
+export interface IdstudioWebhookEndpointsSelect<T extends boolean = true> {
+  organization?: T;
+  url?: T;
+  secretHash?: T;
+  events?: T;
+  isActive?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "idstudio-notifications_select".
+ */
+export interface IdstudioNotificationsSelect<T extends boolean = true> {
+  organization?: T;
+  user?: T;
+  title?: T;
+  body?: T;
+  channel?: T;
+  readAt?: T;
+  metadata?: T;
   updatedAt?: T;
   createdAt?: T;
 }

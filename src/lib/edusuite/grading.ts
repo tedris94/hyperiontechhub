@@ -50,7 +50,28 @@ export function gradePoints(grade: string, scale: GradeBand[] = DEFAULT_GRADING_
   return DEFAULT_POINTS[grade.toUpperCase()] ?? 0
 }
 
-export type SubjectMarkInput = { name: string; score: unknown; remark?: string }
+export type SubjectMarkInput = {
+  name: string
+  score: unknown
+  remark?: string
+  term1?: unknown
+  term2?: unknown
+  term3?: unknown
+  examScore?: unknown
+}
+
+export function subjectTotalFromParts(input: SubjectMarkInput): unknown {
+  const parts = [input.term1, input.term2, input.term3, input.examScore]
+  const hasParts = parts.some((p) => p != null && String(p).trim() !== '')
+  if (!hasParts) return input.score
+  if (parts.some((p) => String(p || '').toUpperCase() === 'ABS')) return 'ABS'
+  const nums = parts.map((p) => {
+    if (p == null || String(p).trim() === '') return 0
+    const n = Number(p)
+    return Number.isNaN(n) ? 0 : n
+  })
+  return nums.reduce((a, b) => a + b, 0)
+}
 
 export type ComputedSubject = {
   name: string
@@ -81,7 +102,7 @@ export function computeResult(
   let failed = false
 
   for (const s of subjectInputs) {
-    const parsed = parseMarkScore(s.score)
+    const parsed = parseMarkScore(subjectTotalFromParts(s))
     if (parsed.numeric == null && !parsed.absent) {
       subjects.push({
         name: s.name,

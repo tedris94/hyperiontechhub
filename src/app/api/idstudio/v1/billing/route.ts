@@ -1,6 +1,7 @@
 import { requireAnyPermission, jsonError } from '@/lib/idstudio/tenant/context'
 import { getUsageSummary, getActiveSubscription } from '@/lib/idstudio/services/usage'
 import { getBillingProvider } from '@/lib/idstudio/billing'
+import { isPaystackConfigured } from '@/lib/paystack'
 
 export async function GET(request: Request) {
   try {
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
       subscription,
       plans: plans.docs,
       billingProvider: getBillingProvider().name,
+      paystackConfigured: isPaystackConfigured(),
     })
   } catch (e) {
     return jsonError(e)

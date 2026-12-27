@@ -14,6 +14,8 @@ export const MANAGEMENT_ROLES: SchoolRole[] = [
   'principal',
   'vice_principal',
   'it_support',
+  'exam_admin',
+  'class_admin',
 ]
 
 export function schoolIdFromDoc(school: unknown): string | number | null {

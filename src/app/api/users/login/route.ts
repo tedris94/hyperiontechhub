@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server'
 import { getPayloadSingleton } from '@/lib/payload'
 import { PAYLOAD_TOKEN_COOKIE } from '@/constants/payload'
+import {
+  SESSION_ABSOLUTE_SECONDS,
+  SESSION_STARTED_COOKIE,
+  sessionStartedCookieOptions,
+} from '@/lib/session'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -32,13 +37,27 @@ export async function POST(request: Request) {
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
         path: '/',
-        maxAge: 7200,
+        maxAge: SESSION_ABSOLUTE_SECONDS,
       })
+      response.cookies.set(
+        SESSION_STARTED_COOKIE,
+        String(Math.floor(Date.now() / 1000)),
+        sessionStartedCookieOptions(),
+      )
     }
 
     return response
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Invalid credentials'
+    // Infrastructure failures (DB unreachable / paused, Payload failed to boot) are not
+    // bad credentials — surface them honestly instead of a cryptic "open EEXIST".
+    if (/EEXIST|cannot connect to postgres|EAUTHQUERY|ECONN|ETIMEDOUT|ENOTFOUND|not configured/i.test(message)) {
+      console.error('[login] backend unavailable:', error)
+      return NextResponse.json(
+        { errors: [{ message: 'Sign-in is temporarily unavailable (the database cannot be reached). Please try again shortly.' }] },
+        { status: 503 },
+      )
+    }
     return NextResponse.json({ errors: [{ message }] }, { status: 401 })
   }
 }

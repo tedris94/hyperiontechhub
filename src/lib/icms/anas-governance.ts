@@ -140,6 +140,22 @@ export const ANAS_MANAGEMENT = {
     'Internal Auditor',
     'Other members assigned responsibilities in key areas of the Centre’s activities',
   ],
+  members: [
+    { name: 'Eng. Rabiu Baba', role: 'Chairman' },
+    { name: 'Mal. Bashir Shagari', role: 'Member' },
+    { name: 'Alh. Mohammed Datti Yola', role: 'Member' },
+    { name: 'Alh. Kamal Arabi', role: 'Member' },
+    { name: "Alh. Lawal Sa'ad", role: 'Member' },
+    { name: 'Alh. Abdulmalik Mahdi', role: 'Member' },
+    { name: 'Hajiya Kaltum Kyari Sandabe', role: 'Member' },
+    { name: 'Alh. Muhammad Wada Muazu Lere', role: 'Member' },
+    { name: 'Alh. Abubakar Yerima', role: 'Member' },
+    { name: 'Prof. Abdurrahman Tahir', role: 'Member' },
+    { name: 'Alh. Abdu Saleh Othman', role: 'Member' },
+    { name: 'Prof. Abbas Umar Ibrahim', role: 'Member' },
+    { name: 'Mal. Shehu Yahaya', role: 'Member' },
+    { name: 'Alh. Abdulwasi Abdulghaniy', role: 'Secretary' },
+  ] satisfies RosterPerson[],
   qualities: [] as string[],
   closing:
     'Through collective responsibility and cooperation with the BoT, the Management Committee strives to advance the mission of Anas Bn Malik Islamic Centre as a Centre of worship, knowledge, Da’awah, and service to humanity.',
@@ -182,8 +198,7 @@ export const ANAS_RAMADAN = {
 }
 
 export const ANAS_DAWAH_MEMBERS: RosterPerson[] = [
-  { name: 'Sheikh Dr. Ibrahim Muhammad Fadul', role: 'Chairman, DSC' },
-  { name: 'Mal. Bashir Bello Shagari', role: 'Vice Chairman' },
+  { name: 'Mallam Bashir Shagari', role: 'Chairman' },
   { name: 'Mal. Muhammad Bunyaminu Abubakar', role: 'Member' },
   { name: 'Mal. Ibrahim Nasiru Al-kanawy', role: 'Member' },
   { name: 'Mal. Kabiru Abubakar Makera', role: 'Welfare Officer' },
@@ -207,8 +222,14 @@ export const ANAS_ISLAMIYA_BOARD = {
     'Oversight of Education and Curriculum of the Islamiya.',
     'Mobilising financial resources to support the Centre’s activities.',
   ],
-  leadershipNote:
-    'Headed by Mukhtar Harun Muhammad, who works to build the academic and moral foundation of the school. The Board comprises six members appointed by AMSSCO Islamic Centre management.',
+  members: [
+    { name: 'Mohammed Yola Datti', role: 'Chairman' },
+    { name: 'Dr Shehu Misau', role: 'Vice Chairman' },
+    { name: 'Dr Amina Kaita', role: 'Member' },
+    { name: 'Kamal Olumoh', role: 'Member' },
+    { name: 'Mohammad Rabiu Abubakar', role: 'Member' },
+    { name: 'Tijjani Kabir', role: 'Secretary' },
+  ] satisfies RosterPerson[],
 }
 
 /** AMSSCO Women in Da’awa — aim and objectives (client WhatsApp / email). */
@@ -282,6 +303,41 @@ export const ANAS_WOMEN_DAWAH = {
       body: 'To promote kindness, compassion, peaceful coexistence and service to humanity in accordance with Islamic teachings.',
     },
   ],
+  members: [{ name: 'Hajiya Kaltum Kyari Sandabe', role: 'Chair' }] satisfies RosterPerson[],
+}
+
+/** Waqf Board of Trustees (Mutawallis) — client update Nov 2026. */
+export const ANAS_WAQF_TRUSTEES = {
+  heading: 'Waqf Trustees',
+  intro:
+    'The Waqf Fund is managed by a Board of Trustees (Mutawallis), guided by Shariah principles and accountable stewardship of endowment assets.',
+  members: [
+    { name: 'Dr. S. Yahaya', role: 'Chairman' },
+    { name: 'Dr. Mansur Mukhtar', role: 'Vice Chairman' },
+    { name: 'Alhaji Muhammad Sabiu Baba', role: 'Trustee' },
+    { name: 'DCG (rtd) Musa Baba Mohammed', role: 'Trustee' },
+    { name: 'Alhaji Imamauddeen Talba', role: 'Trustee' },
+    { name: 'Alhaji Muhammad Wada Muazu', role: 'Trustee and Secretary' },
+  ] satisfies RosterPerson[],
+}
+
+/** Finance Sub-Committee — client update Nov 2026. */
+export const ANAS_FINANCE_COMMITTEE = {
+  heroTitle: 'Finance Sub-Committee',
+  heroSubtitle:
+    'Mobilising and stewarding financial resources in support of the Centre’s programmes and services.',
+  introHeading: 'Mandate',
+  introBody:
+    'The Finance Sub-Committee supports the Management Committee by mobilising financial resources and promoting prudent, transparent management of funds that sustain the Centre’s worship, Da’awah, education, and charitable activities.',
+  members: [
+    { name: 'Dr. S. Yahaya', role: 'Chair' },
+    { name: 'Alhaji Muhammad Wada Muazu Lere', role: 'Member' },
+    { name: 'Alhaji Abdulmalik Mahdi', role: 'Member' },
+    { name: 'Dr. Shehu Misau', role: 'Member' },
+    { name: 'Alhaji Abdu Saleh Othman', role: 'Member' },
+    { name: 'Alhaji Kamal Arabi', role: 'Member' },
+    { name: 'Alhaji Abdulwasi Abdulghaniyy', role: 'Member and Secretary' },
+  ] satisfies RosterPerson[],
 }
 
 /** Current Waqf assets — client WhatsApp update. */
@@ -295,8 +351,76 @@ export const ANAS_WAQF_ASSETS = {
   ],
 }
 
+/** Masjid leadership — client correction Dec 2026. */
+export const ANAS_LEADERS = [
+  {
+    id: 'anas-imam',
+    name: 'Mallam Bashir Shagari',
+    role: 'Imam',
+    bio: 'Imam of Anas Bn Malik Islamic Centre Masjid.',
+    category: 'imam' as const,
+  },
+  {
+    id: 'anas-assistant-imam',
+    name: 'Mal. Yakubu Mahmud',
+    role: 'Assistant Imam',
+    bio: 'Assistant Imam of Anas Bn Malik Islamic Centre Masjid.',
+    category: 'imam' as const,
+  },
+]
+
+/** Donation accounts — client instruction Dec 2026. Waqf gifts use the Waqf Fund account; every other gift uses the Centre account. */
+export const ANAS_DONATION_ACCOUNTS = {
+  waqf: {
+    label: 'Waqf Fund',
+    bankName: 'JAIZ Bank',
+    accountName: 'ANAS BIN MALIK ISLAMIC CENTRE WAQF FUND',
+    accountNumber: '0023423440',
+  },
+  centre: {
+    label: 'Centre account',
+    bankName: 'JAIZ Bank',
+    accountName: 'ANAS BIN MALIK ISLAMIC CENTRE',
+    accountNumber: '0000372945',
+  },
+}
+
+/** Zakah Sub-Committee — appointment memo, 5 February 2026. */
+export const ANAS_ZAKAH = {
+  heroTitle: 'Zakah Sub-Committee',
+  heroSubtitle: 'Collection and disbursement of Zakah in accordance with the Shariah.',
+  introHeading: 'Overseeing Zakah at the Centre',
+  introBody:
+    'The Management Committee, at its sitting of 1 February 2026, constituted this sub-committee to oversee Zakah collection and disbursement. The appointment was issued on 5 February 2026.',
+  functions: [
+    'Solicit Zakah donations from the Ummah.',
+    'Disburse Zakah funds in accordance with the Shariah stipulations.',
+    'Monitor projects being funded by Zakah.',
+    'Report its activities to the Management Committee.',
+  ],
+  members: [
+    { name: 'Alhaji Kamal Ahmad Arabi', role: 'Chairman' },
+    { name: 'Mallam Bashir Bello Shagari', role: 'Vice Chairman' },
+    { name: 'Alhaji Lawan Sa’ad', role: 'Member' },
+    { name: 'Malam Hussaini Mohammed', role: 'Member / Secretary' },
+  ] satisfies RosterPerson[],
+}
+
+/** Ramadan Sub-Committee — client list. */
+export const ANAS_RAMADAN_MEMBERS: RosterPerson[] = [
+  { name: 'Comptroller (rtd) Abdul Saleh Othman', role: 'Chairman' },
+  { name: 'Abubakar Yerima', role: 'Vice Chairman' },
+  { name: 'Alh. Mohammed Yola Datti', role: 'Member' },
+  { name: 'Mallam Idris Gwamna', role: 'Member' },
+  { name: 'Alh. Muhammad Wada Muazu Lere', role: 'Member' },
+  { name: 'Prof Abbas Umar', role: 'Member' },
+  { name: 'Abdulmalik Mahdi', role: 'Member' },
+  { name: 'Abdulwasi Abdulghaniyy', role: 'Secretary' },
+  { name: 'Hajia Kaltum Kyari Sandabe', role: 'Ameerah of the Centre' },
+]
+
 export const ANAS_WAQF_CONTRIBUTE_NOTE =
-  'Waqf contributions may be made through the Centre’s published bank account, at the office of the Centre, or at the office of the Chief Imam.'
+  'Waqf contributions are paid into the Waqf Fund account: JAIZ Bank, ANAS BIN MALIK ISLAMIC CENTRE WAQF FUND, 0023423440. They may also be made at the office of the Centre or at the office of the Imam.'
 
 export const ANAS_OFFICE_HOURS = [
   { label: 'Weekdays', value: '9:00 AM – 3:00 PM' },

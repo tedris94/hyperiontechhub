@@ -388,18 +388,24 @@ export default function HomePageSections(props: HomeSectionsProps) {
                   Raised:{' '}
                   <strong className="font-semibold text-white">{formatNaira(campaignRaised)}</strong>
                 </span>
-                <span className="text-white/55">
-                  Goal:{' '}
-                  <strong className="font-semibold text-white">{formatNaira(campaignGoal)}</strong>
-                </span>
+                {campaignGoal > 0 ? (
+                  <span className="text-white/55">
+                    Goal:{' '}
+                    <strong className="font-semibold text-white">{formatNaira(campaignGoal)}</strong>
+                  </span>
+                ) : null}
               </div>
-              <div className="mt-3 h-1.5 w-full bg-white/15">
-                <div
-                  className="h-full bg-[color:var(--icms-gold)]"
-                  style={{ width: `${Math.min(100, Math.max(0, campaignProgress))}%` }}
-                />
-              </div>
-              <p className="mt-2 text-[0.75rem] text-white/65">{campaignProgress}% of target reached</p>
+              {campaignGoal > 0 ? (
+                <>
+                  <div className="mt-3 h-1.5 w-full bg-white/15">
+                    <div
+                      className="h-full bg-[color:var(--icms-gold)]"
+                      style={{ width: `${Math.min(100, Math.max(0, campaignProgress))}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-[0.75rem] text-white/65">{campaignProgress}% of target reached</p>
+                </>
+              ) : null}
             </div>
           </div>
         </div>

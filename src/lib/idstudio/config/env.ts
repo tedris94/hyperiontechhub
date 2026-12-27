@@ -22,10 +22,12 @@ export function getAppUrl(): string {
 }
 
 export function getVerifyBaseUrl(): string {
-  return (
-    process.env.IDSTUDIO_VERIFY_URL ||
-    `${getAppUrl().includes('id.') ? getAppUrl() : `${getAppUrl()}/idstudio`}/verify`
-  ).replace(/\/$/, '')
+  if (process.env.IDSTUDIO_VERIFY_URL) return process.env.IDSTUDIO_VERIFY_URL.replace(/\/$/, '')
+  const app = getAppUrl()
+  if (app.includes('localhost') || app.includes('127.0.0.1')) return `${app}/idstudio/verify`
+  if (app.includes('idstudio.') || app.includes('://id.')) return `${app.replace(/\/$/, '')}/verify`
+  if (process.env.NODE_ENV === 'production') return 'https://idstudio.hyperiontechhub.com/verify'
+  return `${app}/idstudio/verify`
 }
 
 export function getStoragePrefix(): string {

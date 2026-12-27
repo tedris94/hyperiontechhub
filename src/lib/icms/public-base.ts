@@ -1,7 +1,16 @@
 import { tenantSubdomainHost } from './ui-variants'
+import {
+  getIcmsPlatformApex,
+  getIcmsPlatformHost,
+  isIcmsPublicAtRoot,
+  isIcmsStandalone,
+} from './standalone'
 
-export const PLATFORM_HOST = 'www.hyperiontechhub.com'
-export const PLATFORM_APEX = 'hyperiontechhub.com'
+/** Canonical www (or site) host — Hyperion SaaS or client standalone. */
+export const PLATFORM_HOST = getIcmsPlatformHost()
+
+/** Apex domain for subdomain tenants / DNS helpers. */
+export const PLATFORM_APEX = getIcmsPlatformApex()
 
 /** Normalize hostname: lowercase, strip port and trailing dot. */
 export function normalizeHost(host: string | null | undefined): string {
@@ -21,9 +30,12 @@ export function isPrivateLanHost(host: string): boolean {
 
 export function isPlatformHost(host: string): boolean {
   const h = normalizeHost(host)
+  const platformHost = getIcmsPlatformHost()
+  const platformApex = getIcmsPlatformApex()
   return (
-    h === PLATFORM_HOST ||
-    h === PLATFORM_APEX ||
+    h === platformHost ||
+    h === platformApex ||
+    h === `www.${platformApex}` ||
     h === 'localhost' ||
     h === '127.0.0.1' ||
     h.endsWith('.vercel.app') ||
@@ -33,11 +45,12 @@ export function isPlatformHost(host: string): boolean {
 
 /**
  * True when the request is already on a tenant vanity host
- * (subdomain or custom domain) — public links should be root-relative.
+ * (subdomain, custom domain, or standalone-at-root).
  */
 export function isVanityHost(host: string, tenantSlug: string): boolean {
   const h = normalizeHost(host)
   if (!h) return false
+  if (isIcmsStandalone() && isIcmsPublicAtRoot()) return true
   if (h === tenantSubdomainHost(tenantSlug)) return true
   if (h === `${tenantSlug}.localhost`) return true
   // Custom domains are vanity; platform hosts are not
@@ -46,22 +59,35 @@ export function isVanityHost(host: string, tenantSlug: string): boolean {
   return true
 }
 
-/** Path prefix for public tenant links. Empty on vanity hosts. */
+/** Path prefix for public tenant links. Empty on vanity / standalone-at-root. */
 export function getPublicBasePath(tenantSlug: string, host?: string | null): string {
+  if (isIcmsStandalone() && isIcmsPublicAtRoot()) return ''
   if (host && isVanityHost(host, tenantSlug)) return ''
   return `/icms/${tenantSlug}`
 }
 
-/** Absolute www URL for admin / platform (never on vanity hosts). */
+/** Public site origin for absolute metadata / share links. */
+export function getSiteOrigin(): string {
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || `https://${getIcmsPlatformHost()}`
+  )
+}
+
+/** Absolute URL for admin (same deploy in standalone; Hyperion www in SaaS). */
 export function getAdminAbsoluteUrl(tenantSlug: string, path = ''): string {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || `https://${PLATFORM_HOST}`
+  const base = getSiteOrigin()
   const suffix = path.startsWith('/') ? path : path ? `/${path}` : ''
   return `${base}/icms/admin/${tenantSlug}${suffix}`
 }
 
 export function getPlatformAbsoluteUrl(path = '/icms/platform'): string {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || `https://${PLATFORM_HOST}`
+  const base = getSiteOrigin()
   return `${base}${path.startsWith('/') ? path : `/${path}`}`
+}
+
+/** Absolute https URL for OG/Twitter (relative paths resolve against site origin). */
+export function toAbsoluteUrl(pathOrUrl: string): string {
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl
+  const path = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`
+  return `${getSiteOrigin()}${path}`
 }

@@ -125,23 +125,22 @@ export async function getSiteContent(): Promise<SiteContent> {
       limit: 100,
     })
 
-    const payloadJobs =
-      jobsResult.docs.length > 0
-        ? jobsResult.docs.map((job) => ({
-            id: job.id,
-            title: job.title as string,
-            department: (job.department as string) || '',
-            location: (job.location as string) || '',
-            type: (job.type as string) || '',
-            salary: (job.salaryRange as string) || '',
-            experience: '',
-            description: (job.description as string) || '',
-            responsibilities: [] as string[],
-            requirements:
-              (job.requirements as Array<{ item?: string }> | undefined)?.map((r) => r.item || '') ||
-              [],
-          }))
-        : fallback.careers.openings.jobs
+    // When Payload is up, only show real jobs (never fallback sample IDs that break apply).
+    const payloadJobs = jobsResult.docs.map((job) => ({
+      id: job.id,
+      title: job.title as string,
+      department: (job.department as string) || '',
+      location: (job.location as string) || '',
+      type: (job.type as string) || '',
+      salary: (job.salaryRange as string) || '',
+      experience: '',
+      description: (job.description as string) || '',
+      responsibilities:
+        (job.responsibilities as Array<{ item?: string }> | undefined)?.map((r) => r.item || '') ||
+        [],
+      requirements:
+        (job.requirements as Array<{ item?: string }> | undefined)?.map((r) => r.item || '') || [],
+    }))
 
     return {
       ...fallback,
@@ -224,6 +223,10 @@ export async function getSiteContent(): Promise<SiteContent> {
             submitLabel:
               careersPage?.applicationForm?.submitLabel ||
               fallback.careers.application.form.submitLabel,
+            successMessage:
+              careersPage?.applicationForm?.successMessage ||
+              (fallback.careers.application.form as { successMessage?: string }).successMessage ||
+              'Thank you — we received your application and will be in touch soon.',
           },
         },
         cta: {

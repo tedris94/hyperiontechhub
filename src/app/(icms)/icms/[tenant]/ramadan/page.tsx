@@ -2,11 +2,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
-import { getEvents, getPageContent, getPublishedArticles } from '@/lib/icms/content'
+import { getEvents, getGovernanceRoster, getPageContent, getPublishedArticles } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
-import { ANAS_RAMADAN } from '@/lib/icms/anas-governance'
+import { ANAS_RAMADAN, ANAS_RAMADAN_MEMBERS } from '@/lib/icms/anas-governance'
 import PageHero from '@/components/icms/PageHero'
+import CommitteeRoster from '@/components/icms/CommitteeRoster'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -32,6 +33,9 @@ export default async function RamadanPage({ params }: Props) {
   ])
 
   const isAnas = slug === 'anas-bn-malik'
+  const ramadanMembers = isAnas
+    ? await getGovernanceRoster(doc.id, 'ramadan', ANAS_RAMADAN_MEMBERS)
+    : []
   const content = ANAS_RAMADAN
   const profileBlocks = isAnas
     ? content.profileBlocks
@@ -184,6 +188,22 @@ export default async function RamadanPage({ params }: Props) {
           </div>
         </section>
       )}
+
+      {isAnas ? (
+        <section className="icms-section bg-white">
+          <div className="icms-container">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">
+              Membership
+            </p>
+            <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)]">
+              Ramadan Sub-Committee
+            </h2>
+            <div className="mt-10">
+              <CommitteeRoster people={ramadanMembers} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {isAnas ? (
         <section className="border-t border-black/5 bg-[color:var(--icms-ivory)] py-10">

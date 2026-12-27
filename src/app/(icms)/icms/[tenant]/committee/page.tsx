@@ -16,6 +16,14 @@ const COMMITTEE_ORDER: CommitteeType[] = [
   'outreach',
   'finance',
   'other',
+  'board',
+  'management',
+  'dawah',
+  'women-dawah',
+  'ramadan',
+  'zakah',
+  'islamiya',
+  'waqf-trustees',
 ]
 
 const labels: Record<CommitteeType, string> = {
@@ -26,6 +34,14 @@ const labels: Record<CommitteeType, string> = {
   outreach: 'Outreach',
   finance: 'Finance',
   other: 'Other committees',
+  board: 'Board of Trustees',
+  management: 'Management Committee',
+  dawah: 'Da’awah Sub-Committee',
+  'women-dawah': 'Women in Da’awa',
+  ramadan: 'Ramadan Sub-Committee',
+  zakah: 'Zakah Sub-Committee',
+  islamiya: 'Islamiya Governing Board',
+  'waqf-trustees': 'Waqf Trustees',
 }
 
 function formatTerm(start?: string, end?: string) {

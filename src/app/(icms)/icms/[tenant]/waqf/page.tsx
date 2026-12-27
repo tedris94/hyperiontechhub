@@ -1,10 +1,15 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
-import { formatNaira, getPageContent, getWaqfProjects } from '@/lib/icms/content'
+import { formatNaira, getGovernanceRoster, getPageContent, getWaqfProjects } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import PageHero from '@/components/icms/PageHero'
-import { ANAS_WAQF_ASSETS, ANAS_WAQF_CONTRIBUTE_NOTE } from '@/lib/icms/anas-governance'
+import CommitteeRoster from '@/components/icms/CommitteeRoster'
+import {
+  ANAS_WAQF_ASSETS,
+  ANAS_WAQF_CONTRIBUTE_NOTE,
+  ANAS_WAQF_TRUSTEES,
+} from '@/lib/icms/anas-governance'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -107,23 +112,44 @@ export default async function WaqfPage({ params }: Props) {
   ])
   const base = await getPublicBaseFromHeaders(tenant.slug)
   const isAnas = slug === 'anas-bn-malik'
+  const waqfTrustees = isAnas
+    ? await getGovernanceRoster(doc.id, 'waqf-trustees', ANAS_WAQF_TRUSTEES.members)
+    : []
 
-  const projects = waqfProjects.map((project, index) => {
-    const goal = index === 0 ? 50_000_000 : 20_000_000
-    const pct = Math.min(100, Math.max(0, Number(project.progress) || 0))
-    const raised = Math.round((goal * pct) / 100)
-    const enriched = enrichProject(project.title, project.summary)
-    return {
-      id: project.id,
-      title: project.title,
-      description: enriched.description,
-      updates: enriched.updates,
-      goal,
-      raised,
-      pct,
-      status: 'Active — accepting contributions',
-    }
-  })
+  const STATUS_LABEL: Record<string, string> = {
+    Active: 'Active — accepting contributions',
+    Paused: 'Paused — contributions temporarily closed',
+    Completed: 'Completed — target reached',
+  }
+
+  const projects = waqfProjects
+    .filter((project) => project.status !== 'Archived')
+    .map((project, index) => {
+      // Admin-managed goal/raised take precedence; legacy placeholders only when no goal is set.
+      const hasGoal = Number(project.goalAmount) > 0
+      const goal = hasGoal ? Number(project.goalAmount) : index === 0 ? 50_000_000 : 20_000_000
+      const raised = hasGoal
+        ? Math.max(0, Number(project.raisedAmount) || 0)
+        : project.raisedAmount != null
+          ? Math.max(0, Number(project.raisedAmount) || 0)
+          : Math.round((goal * Math.min(100, Math.max(0, Number(project.progress) || 0))) / 100)
+      const pct = Math.min(100, Math.max(0, Math.round((raised / goal) * 100)))
+      const enriched = enrichProject(project.title, project.summary)
+      const status = project.status || 'Active'
+      return {
+        id: project.id,
+        title: project.title,
+        description: project.description || enriched.description,
+        updates: project.updates?.length
+          ? project.updates.map((u) => u.note).filter(Boolean)
+          : enriched.updates,
+        goal,
+        raised,
+        pct,
+        isActive: status === 'Active',
+        status: STATUS_LABEL[status] || STATUS_LABEL.Active,
+      }
+    })
 
   return (
     <>
@@ -208,10 +234,30 @@ export default async function WaqfPage({ params }: Props) {
           <div className="border-l border-[color:var(--icms-gold)]/45 pl-8 lg:pl-12">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">Management</p>
             <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)]">Transparency and accountability</h2>
-            <p className="mt-6 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">The Waqf Fund will be managed by a Board of Trustees (Mutawallis), guided by renowned Shariah Advisers to ensure that all supported activities comply with Islamic principles. Regular financial and audit reports will be provided to contributors.</p>
+            <p className="mt-6 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
+              {isAnas
+                ? ANAS_WAQF_TRUSTEES.intro
+                : 'The Waqf Fund will be managed by a Board of Trustees (Mutawallis), guided by renowned Shariah Advisers to ensure that all supported activities comply with Islamic principles. Regular financial and audit reports will be provided to contributors.'}
+            </p>
           </div>
         </div>
       </section>
+
+      {isAnas ? (
+        <section className="icms-section bg-[color:var(--icms-ivory)]">
+          <div className="icms-container">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">
+              Mutawallis
+            </p>
+            <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)] md:text-4xl">
+              {ANAS_WAQF_TRUSTEES.heading}
+            </h2>
+            <div className="mt-10">
+              <CommitteeRoster people={waqfTrustees} />
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {isAnas ? (
         <section className="icms-section bg-white">
@@ -255,7 +301,7 @@ export default async function WaqfPage({ params }: Props) {
               [
                 'Bank transfers',
                 isAnas
-                  ? `Transfer to the Centre’s Waqf account (${tenant.bank.bankName || 'bank'} — ${tenant.bank.accountName || 'account name'}; account number as published). Use Waqf in the narration.`
+                  ? 'Transfer to the Waqf Fund account: JAIZ Bank, ANAS BIN MALIK ISLAMIC CENTRE WAQF FUND, account number 0023423440. Use Waqf in the narration.'
                   : 'Direct transfers can be made to the Waqf Fund account. Account details are available upon request.',
               ],
               [
@@ -345,12 +391,14 @@ export default async function WaqfPage({ params }: Props) {
                       ● {project.status}
                     </p>
 
-                    <Link
-                      href={`${base}/donate`}
-                      className="icms-btn-primary text-[0.76rem] uppercase tracking-[0.1em]"
-                    >
-                      Contribute to this Waqf
-                    </Link>
+                    {project.isActive ? (
+                      <Link
+                        href={`${base}/donate`}
+                        className="icms-btn-primary text-[0.76rem] uppercase tracking-[0.1em]"
+                      >
+                        Contribute to this Waqf
+                      </Link>
+                    ) : null}
                   </div>
 
                   <div className="rounded border border-[color:var(--icms-gold)]/13 bg-[color:var(--icms-ivory)] p-6">

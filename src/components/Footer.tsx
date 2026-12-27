@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { Facebook, Instagram, Linkedin, Twitter, type LucideIcon } from 'lucide-react';
 import { useSiteContent } from '@/contexts/SiteContentContext';
+
+const socialIcons: Record<string, LucideIcon> = {
+  LinkedIn: Linkedin,
+  Twitter: Twitter,
+  Facebook: Facebook,
+  Instagram: Instagram,
+};
 
 export default function Footer() {
   const siteContent = useSiteContent();
@@ -121,16 +129,23 @@ export default function Footer() {
             
             {/* Social Links */}
             <div className="flex items-center space-x-4">
-              {footer.social.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  aria-label={item.label}
-                  className="w-10 h-10 rounded-full bg-[#1B1C1E] hover:bg-[#1A2BC2] flex items-center justify-center transition-colors"
-                >
-                  <span className="text-xs font-semibold">{item.label.slice(0, 2).toUpperCase()}</span>
-                </a>
-              ))}
+              {footer.social.map((item) => {
+                const Icon = socialIcons[item.label];
+                return (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    aria-label={item.label}
+                    className="w-10 h-10 rounded-full bg-[#1B1C1E] hover:bg-[#1A2BC2] flex items-center justify-center transition-colors"
+                  >
+                    {Icon ? (
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <span className="text-xs font-semibold">{item.label.slice(0, 2).toUpperCase()}</span>
+                    )}
+                  </a>
+                );
+              })}
             </div>
           </div>
         </div>

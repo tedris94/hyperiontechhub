@@ -47,6 +47,14 @@ export const IdstudioOrganizations: CollectionConfig = {
     { name: 'email', type: 'email' },
     { name: 'phone', type: 'text' },
     { name: 'address', type: 'textarea' },
+    { name: 'customFieldDefs', type: 'json' },
+    {
+      name: 'authorizedSignature',
+      type: 'relationship',
+      relationTo: 'idstudio-assets',
+    },
+    { name: 'authorizedSignatureUrl', type: 'text' },
+    { name: 'authorizedOfficerName', type: 'text' },
     { name: 'country', type: 'text', defaultValue: 'NG' },
     { name: 'timezone', type: 'text', defaultValue: 'Africa/Lagos' },
     {

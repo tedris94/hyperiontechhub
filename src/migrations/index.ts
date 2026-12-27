@@ -8,6 +8,9 @@ import * as migration_20260822_093000_icms_home_section_order from './20260822_0
 import * as migration_20260827_221300_icms_tenant_social_urls from './20260827_221300_icms_tenant_social_urls';
 import * as migration_20260906_230000_icms_tenant_navigation from './20260906_230000_icms_tenant_navigation';
 import * as migration_20260919_193500_icms_show_public_login from './20260919_193500_icms_show_public_login';
+import * as migration_20261103_170000_careers_pipeline from './20261103_170000_careers_pipeline';
+import * as migration_20261103_211000_hr_module from './20261103_211000_hr_module';
+import * as migration_20261107_093000_hr_payroll_attendance_reviews from './20261107_093000_hr_payroll_attendance_reviews';
 
 export const migrations = [
   {
@@ -59,5 +62,20 @@ export const migrations = [
     up: migration_20260919_193500_icms_show_public_login.up,
     down: migration_20260919_193500_icms_show_public_login.down,
     name: '20260919_193500_icms_show_public_login',
+  },
+  {
+    up: migration_20261103_170000_careers_pipeline.up,
+    down: migration_20261103_170000_careers_pipeline.down,
+    name: '20261103_170000_careers_pipeline',
+  },
+  {
+    up: migration_20261103_211000_hr_module.up,
+    down: migration_20261103_211000_hr_module.down,
+    name: '20261103_211000_hr_module',
+  },
+  {
+    up: migration_20261107_093000_hr_payroll_attendance_reviews.up,
+    down: migration_20261107_093000_hr_payroll_attendance_reviews.down,
+    name: '20261107_093000_hr_payroll_attendance_reviews',
   },
 ];

@@ -1,13 +1,16 @@
 import { hasCapability, capabilitiesForRoleSlug } from '@/lib/capabilities'
 
-function requirementTexts(
-  requirements: Array<{ item?: string | null; id?: string | null } | string> | null | undefined,
+function itemTexts(
+  items: Array<{ item?: string | null; id?: string | null } | string> | null | undefined,
 ): string[] {
-  if (!Array.isArray(requirements)) return []
-  return requirements
+  if (!Array.isArray(items)) return []
+  return items
     .map((req) => (typeof req === 'string' ? req : req.item ?? ''))
     .filter(Boolean)
 }
+
+/** @deprecated use itemTexts — kept as alias for call sites */
+const requirementTexts = itemTexts
 
 export function slugFromJobTitle(title: string): string {
   return title
@@ -21,6 +24,8 @@ export function requirementsToPayload(items: string[]) {
   return items.map((item) => ({ item: item.trim() })).filter((r) => r.item)
 }
 
+export const responsibilitiesToPayload = requirementsToPayload
+
 export function toJobResponse(doc: {
   id: number | string
   title: string
@@ -31,6 +36,7 @@ export function toJobResponse(doc: {
   salaryRange?: string | null
   description: string
   requirements?: Array<{ item?: string | null; id?: string | null } | string> | null
+  responsibilities?: Array<{ item?: string | null; id?: string | null } | string> | null
   postedDate?: string | null
   status?: 'active' | 'closed' | null
 }) {
@@ -44,6 +50,7 @@ export function toJobResponse(doc: {
     salaryRange: doc.salaryRange ?? '',
     description: doc.description,
     requirements: requirementTexts(doc.requirements),
+    responsibilities: itemTexts(doc.responsibilities),
     postedDate: doc.postedDate ?? null,
     status: doc.status === 'closed' ? 'closed' : 'active',
   }

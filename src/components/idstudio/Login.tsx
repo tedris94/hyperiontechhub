@@ -1,6 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import IdStudioLogo from '@/components/idstudio/IdStudioLogo'
+import { sampleVerifyUrl } from '@/lib/productOrigins'
 
 interface LoginProps {
   onLogin: (email: string, password: string) => void;
@@ -9,6 +11,10 @@ interface LoginProps {
 export default function Login({ onLogin }: LoginProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [sampleQr, setSampleQr] = useState('https://idstudio.hyperiontechhub.com/verify/sample-ht-emp-001')
+  useEffect(() => {
+    setSampleQr(sampleVerifyUrl())
+  }, [])
   return (
     <div className="min-h-screen flex bg-[#F8F9FC]">
       {/* Left: Brand panel */}
@@ -32,15 +38,7 @@ export default function Login({ onLogin }: LoginProps) {
 
         {/* Logo */}
         <div className="relative flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center shadow-lg">
-            <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div>
-            <div className="font-display font-bold text-white text-lg leading-none">Hyperion ID Studio</div>
-            <div className="text-white/40 text-xs font-mono mt-0.5">Design. Manage. Verify. Print.</div>
-          </div>
+          <IdStudioLogo size={40} light />
         </div>
 
         {/* Main copy */}
@@ -79,33 +77,23 @@ export default function Login({ onLogin }: LoginProps) {
             </div>
             <div className="flex items-end gap-4">
               <div className="w-16 h-16 rounded-xl overflow-hidden border-2 border-white/30">
-                <img src="https://i.pravatar.cc/150?img=12" alt="Employee" className="w-full h-full object-cover" />
+                <img src="/idstudio/samples/dummy-holder.svg" alt="Sample cardholder" className="w-full h-full object-cover" />
               </div>
               <div className="flex-1">
-                <div className="text-white font-display font-bold text-base">IDRIS USMAN</div>
-                <div className="text-white/70 text-xs">Software Engineer</div>
+                <div className="text-white font-display font-bold text-base">AMINA BELLO</div>
+                <div className="text-white/70 text-xs">Operations Officer</div>
                 <div className="text-white/50 text-[10px] font-mono mt-1">HT-EMP-001</div>
               </div>
               <div className="w-12 h-12 bg-white rounded-lg p-1 flex items-center justify-center">
-                <svg viewBox="0 0 100 100" className="w-full h-full">
-                  <rect x="10" y="10" width="30" height="30" rx="3" fill="#1A2BC2"/>
-                  <rect x="16" y="16" width="18" height="18" rx="1" fill="white"/>
-                  <rect x="60" y="10" width="30" height="30" rx="3" fill="#1A2BC2"/>
-                  <rect x="66" y="16" width="18" height="18" rx="1" fill="white"/>
-                  <rect x="10" y="60" width="30" height="30" rx="3" fill="#1A2BC2"/>
-                  <rect x="16" y="66" width="18" height="18" rx="1" fill="white"/>
-                  <rect x="48" y="48" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="60" y="48" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="72" y="48" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="48" y="60" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="72" y="60" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="60" y="72" width="8" height="8" fill="#1A2BC2"/>
-                  <rect x="72" y="72" width="8" height="8" fill="#1A2BC2"/>
-                </svg>
+                <img
+                  src={`/api/idstudio/v1/qr?value=${encodeURIComponent(sampleQr)}`}
+                  alt="Verification QR code"
+                  className="h-full w-full"
+                />
               </div>
             </div>
             <div className="mt-3 pt-3 border-t border-white/10 flex justify-between items-center">
-              <div className="text-white/40 text-[9px] font-mono">Dept: Software Engineering</div>
+              <div className="text-white/40 text-[9px] font-mono">Dept: Operations</div>
               <div className="text-white/40 text-[9px] font-mono">Exp: 08/2027</div>
             </div>
           </div>
@@ -117,12 +105,7 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-10">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center">
-              <svg className="w-4.5 h-4.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
-              </svg>
-            </div>
-            <div className="font-display font-bold text-[#1B1C1E] text-lg">Hyperion ID Studio</div>
+            <IdStudioLogo size={36} />
           </div>
 
           <div className="mb-8">

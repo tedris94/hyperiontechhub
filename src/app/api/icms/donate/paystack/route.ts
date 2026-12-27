@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
 import { generateOrderReference, initializeTransaction, verifyTransaction } from '@/lib/paystack'
 import { getTenantBySlug, getTenantPaystackSecret } from '@/lib/icms/tenants'
+import { formatNaira } from '@/lib/icms/demo-data'
+import { sendMail } from '@/lib/mail'
+import { renderEmail, salutation, tenantBrand } from '@/lib/email/layout'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -177,12 +180,56 @@ export async function PUT(request: Request) {
       })
       const doc = found.docs[0]
       if (doc) {
+        const alreadyCompleted = doc.status === 'Completed'
         await payload.update({
           collection: 'icms-donations',
           id: doc.id,
           data: { status: 'Completed' },
           overrideAccess: true,
         })
+
+        // Branded receipt for named donors (once).
+        const meta = (verified.data.metadata || {}) as { anonymous?: boolean; tenantSlug?: string }
+        const donorEmail = (verified.data as { customer?: { email?: string } }).customer?.email
+        if (!alreadyCompleted && donorEmail && !meta.anonymous) {
+          try {
+            const slug = meta.tenantSlug || tenantSlug || reference.split('_')[1] || ''
+            const tenant = slug ? await getTenantBySlug(slug) : null
+            const brand = tenantBrand({ name: tenant?.name, email: tenant?.email, slug: tenant?.slug })
+            const { html, text } = renderEmail({
+              brand,
+              preheader: `Receipt for your donation of ${formatNaira(verified.data.amount / 100)}.`,
+              title: 'Jazakumullahu khayran — donation received',
+              greeting: salutation(String(doc.donor || '').split(/\s+/)[0] || undefined),
+              blocks: [
+                {
+                  type: 'p',
+                  text: 'Your generous contribution has been received. May Allah accept it from you and multiply your reward.',
+                },
+                {
+                  type: 'details',
+                  rows: [
+                    ['Amount', formatNaira(verified.data.amount / 100)],
+                    ['Fund', String(doc.fund || 'General')],
+                    ['Reference', reference],
+                    ['Date', new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })],
+                  ],
+                },
+                { type: 'callout', tone: 'success', text: 'Keep this email as your receipt. Reply to it if you need any assistance.' },
+              ],
+              footerNote: 'You received this receipt because you made a donation online.',
+            })
+            await sendMail({
+              to: donorEmail,
+              replyTo: tenant?.email || undefined,
+              subject: `Donation receipt — ${brand.name}`,
+              text,
+              html,
+            })
+          } catch (mailErr) {
+            console.error('[icms/donate/paystack] receipt email failed', mailErr)
+          }
+        }
       }
     }
 

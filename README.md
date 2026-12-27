@@ -48,8 +48,15 @@ Open http://localhost:3000
 | `/icms/[slug]` | Tenant public site (path mode) |
 | `/icms/admin/[slug]` | Tenant admin |
 | `https://[slug].hyperiontechhub.com` | Tenant public site (subdomain; needs wildcard DNS) |
+| `/idstudio` | Hyperion ID Studio (landing) |
+| `/idstudio/app` | ID Studio organization app |
+| `/products/id-studio` | ID Studio marketing page |
+| `https://id.hyperiontechhub.com` | ID Studio product host (middleware rewrite) |
 
 See [src/lib/icms/ICMS-DOMAINS.md](./src/lib/icms/ICMS-DOMAINS.md) for custom domains and UI variants.
+
+**Dedicated / standalone ICMS** (client-owned site at `/`, hidden CMS): [src/lib/icms/ICMS-STANDALONE.md](./src/lib/icms/ICMS-STANDALONE.md) and [deploy/icms-standalone/](./deploy/icms-standalone/).  
+See [docs/idstudio/](./docs/idstudio/) for Hyperion ID Studio architecture.
 
 ## Demo accounts (after seed)
 
@@ -66,6 +73,8 @@ See [src/lib/icms/ICMS-DOMAINS.md](./src/lib/icms/ICMS-DOMAINS.md) for custom do
 - `npm run migrate` — run Postgres migrations
 - `npm run migrate:chunked` — pooler-safe chunked initial migration (Supabase on Windows)
 - `npm run seed` — seed content from `src/content/site-content.json`
+- `npm run db:push:idstudio` — push ID Studio Payload collections
+- `npm run seed:idstudio` — seed ID Studio orgs, plans, demo data
 - `npm run generate:types` — regenerate Payload TypeScript types
 
 ## Deployment

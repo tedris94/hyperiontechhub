@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
+import { sendMail } from '@/lib/mail'
+import { hyperionBrand, renderEmail, salutation } from '@/lib/email/layout'
 import {
   allowContactRequest,
   clientIpFromRequest,
@@ -19,18 +20,6 @@ interface ContactFormData {
   website?: string
   /** Client form mount timestamp (ms). */
   formStartedAt?: number
-}
-
-const createTransporter = () => {
-  const smtpUser = process.env.SMTP_USER
-  const smtpPassword = process.env.SMTP_PASSWORD
-  if (!smtpUser || !smtpPassword) return null
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '587'),
-    secure: false,
-    auth: { user: smtpUser, pass: smtpPassword },
-  })
 }
 
 function softSuccess() {
@@ -105,16 +94,55 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-      const transporter = createTransporter()
-      if (transporter) {
-        await transporter.sendMail({
-          from: process.env.EMAIL_FROM || `"Hyperion Tech Hub" <${process.env.SMTP_USER}>`,
-          to: 'info@hyperiontechhub.com',
-          replyTo: email,
-          subject: `New Contact Form Submission: ${service}`,
-          text: `Name: ${name}\nEmail: ${email}\nPhone: ${phone || 'N/A'}\nService: ${service}\n\n${message}`,
-        })
-      }
+      const brand = hyperionBrand('general')
+      const notify = renderEmail({
+        brand,
+        preheader: `${name} sent a message about ${service}.`,
+        title: 'New contact form submission',
+        blocks: [
+          {
+            type: 'details',
+            rows: [
+              ['Name', name],
+              ['Email', email],
+              ['Phone', phone || 'Not provided'],
+              ['Service', service],
+            ],
+          },
+          { type: 'callout', tone: 'info', text: message },
+        ],
+        footerNote: 'Internal notification from the website contact form. Reply to answer the sender directly.',
+      })
+      await sendMail({
+        to: brand.contactEmail,
+        replyTo: email,
+        subject: `New contact form submission: ${service}`,
+        text: notify.text,
+        html: notify.html,
+      })
+
+      const ack = renderEmail({
+        brand,
+        preheader: 'We received your message and will be in touch shortly.',
+        title: 'Thanks for reaching out',
+        greeting: salutation(name.split(/\s+/)[0]),
+        blocks: [
+          {
+            type: 'p',
+            text: `We have received your enquiry about ${service} and a member of our team will respond within one to two business days.`,
+          },
+          { type: 'details', rows: [['Your message', message]] },
+          { type: 'button', label: 'Visit our website', url: brand.siteUrl },
+        ],
+        footerNote: 'You received this email because you submitted our contact form.',
+      })
+      await sendMail({
+        to: email,
+        replyTo: brand.contactEmail,
+        subject: 'We received your message',
+        text: ack.text,
+        html: ack.html,
+      })
     } catch (emailError) {
       console.error('Email error:', emailError)
     }

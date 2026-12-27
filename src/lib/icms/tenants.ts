@@ -16,6 +16,7 @@ import {
   type PrayerMadhab,
 } from './prayer-calc'
 import { resolveTenantNavigation } from './nav'
+import { getIcmsPublicLoginOverride } from './standalone'
 
 export { DEFAULT_ICMS_NAVIGATION, ANAS_ICMS_NAVIGATION, resolveTenantNavigation } from './nav'
 
@@ -153,6 +154,12 @@ export function mapTenantDoc(doc: IcmsTenantDoc): TenantConfig {
   const rawPhones = (doc.phones || []).map((p) => p.number).filter(Boolean) as string[]
   const name = isAnas ? resolveAnasPublicName(doc.name) : doc.name
   const phones = isAnas ? resolveAnasPhones(rawPhones) : rawPhones
+  const email = isAnas
+    ? ANAS_TENANT.email
+    : doc.email || ''
+  const domainLabel = isAnas
+    ? ANAS_TENANT.domainLabel
+    : doc.domainLabel || `${doc.slug}.hyperiontechhub.com`
   const bankAccountName = isAnas
     ? /islamic school/i.test(doc.bank?.accountName || '')
       ? ANAS_TENANT.bank.accountName
@@ -171,22 +178,24 @@ export function mapTenantDoc(doc: IcmsTenantDoc): TenantConfig {
       : doc.motto || '',
     address: doc.address || '',
     phones,
-    email: doc.email || '',
+    email,
     facebookUrl: doc.facebookUrl?.trim() || undefined,
     instagramUrl: doc.instagramUrl?.trim() || undefined,
     logo: logoUrl(doc),
     colors: { ...DEFAULT_TENANT_COLORS, ...(doc.colors || {}) },
-    domainLabel: doc.domainLabel || `${doc.slug}.hyperiontechhub.com`,
+    domainLabel,
     uiVariant: normalizeUiVariant(doc.uiVariant),
     homeSectionOrder: Array.isArray(doc.homeSectionOrder)
       ? (doc.homeSectionOrder as string[])
       : undefined,
     navigation: resolveTenantNavigation(doc.slug, doc.navigation),
-    // Anas pilot defaults to hidden Login until super admin explicitly enables it
-    showPublicLogin:
-      typeof doc.showPublicLogin === 'boolean'
-        ? doc.showPublicLogin
-        : doc.slug !== 'anas-bn-malik',
+    // Standalone env can force Login off; Anas pilot defaults hidden until enabled
+    showPublicLogin: (() => {
+      const envOverride = getIcmsPublicLoginOverride()
+      if (envOverride !== null) return envOverride
+      if (typeof doc.showPublicLogin === 'boolean') return doc.showPublicLogin
+      return doc.slug !== 'anas-bn-malik'
+    })(),
     customDomain: doc.customDomain?.trim() || undefined,
     customDomainStatus: (doc.customDomainStatus as CustomDomainStatus) || 'none',
     customDomainError: doc.customDomainError || undefined,
@@ -198,12 +207,15 @@ export function mapTenantDoc(doc: IcmsTenantDoc): TenantConfig {
       madhab: prayer.madhab,
       locationLabel: prayer.locationLabel,
     },
-    bank: {
-      bankName: doc.bank?.bankName || '',
-      accountName: bankAccountName,
-      accountNumber: doc.bank?.accountNumber || '',
-      transferNote: bankNote,
-    },
+    bank:
+      doc.slug === 'anas-bn-malik'
+        ? { ...ANAS_TENANT.bank }
+        : {
+            bankName: doc.bank?.bankName || '',
+            accountName: bankAccountName,
+            accountNumber: doc.bank?.accountNumber || '',
+            transferNote: bankNote,
+          },
     paystackEnabled: Boolean(doc.paystack?.secretKey?.trim()),
   }
 }
@@ -280,7 +292,11 @@ export const getTenantBySlug = cache(async (slug: string): Promise<IcmsTenantDoc
       depth: 0,
       overrideAccess: true,
     })
-    return (result.docs[0] as IcmsTenantDoc | undefined) || null
+    const doc = (result.docs[0] as IcmsTenantDoc | undefined) || null
+    if (doc) return doc
+    // Seeded DB missing the demo/locked centre — keep Anas (or standalone slug alias) browsable.
+    if (slug === ANAS_TENANT.slug) return fallbackAnasTenantDoc()
+    return null
   } catch (error) {
     // DNS/network blips (e.g. ENOTFOUND on Supabase pooler) should not 500 public pages.
     console.error('[icms] getTenantBySlug failed; using fallback if available', error)

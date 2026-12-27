@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react';
+import IdStudioLogo from '@/components/idstudio/IdStudioLogo';
 
 type AppView = 'landing' | 'login' | 'register' | 'onboarding' | 'app' | 'verification' | 'admin';
 
@@ -75,15 +76,7 @@ export default function Register({ onNavigate }: RegisterProps) {
         </div>
 
         <div className="relative flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center">
-            <svg className="w-4.5 h-4.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
-            </svg>
-          </div>
-          <div>
-            <div className="font-display font-bold text-white text-base leading-none">Hyperion ID Studio</div>
-            <div className="text-white/40 text-[9px] font-mono mt-0.5">Design. Manage. Verify. Print.</div>
-          </div>
+          <IdStudioLogo size={36} light />
         </div>
 
         <div className="relative">
@@ -123,10 +116,7 @@ export default function Register({ onNavigate }: RegisterProps) {
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center">
-              <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" /></svg>
-            </div>
-            <span className="font-display font-bold text-[#1B1C1E]">Hyperion ID Studio</span>
+            <IdStudioLogo size={32} />
           </div>
 
           {step === 'account' ? (

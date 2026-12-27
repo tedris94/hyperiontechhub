@@ -93,3 +93,19 @@ export async function ensureIdstudioAssetFileDataColumn(adapter: ExecAdapter) {
   })
   console.log('idstudio_assets.file_data ready.')
 }
+
+/** Create-only ID Studio push skips ADD COLUMN on existing tables. */
+export async function ensureIdstudioProductColumns(adapter: ExecAdapter) {
+  const statements = [
+    `ALTER TABLE "idstudio_organizations" ADD COLUMN IF NOT EXISTS "custom_field_defs" jsonb;`,
+    `ALTER TABLE "idstudio_organizations" ADD COLUMN IF NOT EXISTS "authorized_signature_id" integer;`,
+    `ALTER TABLE "idstudio_organizations" ADD COLUMN IF NOT EXISTS "authorized_signature_url" varchar;`,
+    `ALTER TABLE "idstudio_organizations" ADD COLUMN IF NOT EXISTS "authorized_officer_name" varchar;`,
+    `ALTER TABLE "idstudio_employees" ADD COLUMN IF NOT EXISTS "holder_signature_id" integer;`,
+    `ALTER TABLE "idstudio_employees" ADD COLUMN IF NOT EXISTS "holder_signature_url" varchar;`,
+  ]
+  for (const raw of statements) {
+    await adapter.execute({ drizzle: adapter.drizzle, raw })
+  }
+  console.log('ID Studio signature and custom-field columns ready.')
+}

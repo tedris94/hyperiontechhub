@@ -29,6 +29,7 @@ export {
   EduAlumni,
   EduLearningMaterials,
 } from './Campus'
+export { EduPaymentBlacklist, EduDeliveryLogs } from './Addons'
 
 import { Schools, SchoolMemberships } from './Schools'
 import {
@@ -61,6 +62,7 @@ import {
   EduAlumni,
   EduLearningMaterials,
 } from './Campus'
+import { EduPaymentBlacklist, EduDeliveryLogs } from './Addons'
 import type { CollectionConfig } from 'payload'
 import { withAudit } from '@/lib/audit'
 
@@ -91,4 +93,6 @@ export const edusuiteCollections: CollectionConfig[] = [
   EduEvents,
   EduAlumni,
   EduLearningMaterials,
+  EduPaymentBlacklist,
+  EduDeliveryLogs,
 ].map((c) => withAudit(c))

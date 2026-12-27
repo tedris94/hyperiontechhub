@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react';
+import IdStudioLogo from '@/components/idstudio/IdStudioLogo';
 
 type AppView = 'landing' | 'login' | 'register' | 'onboarding' | 'app' | 'verification' | 'admin';
 
@@ -107,10 +108,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
       {/* Header */}
       <div className="bg-white border-b border-[#E2E6F0] px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center">
-            <svg className="w-3.5 h-3.5 text-white" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" /></svg>
-          </div>
-          <span className="font-display font-bold text-[#1B1C1E] text-sm">Hyperion ID Studio</span>
+          <IdStudioLogo size={28} />
         </div>
         <div className="text-xs text-[#9CA3B0]">Setting up your workspace...</div>
       </div>

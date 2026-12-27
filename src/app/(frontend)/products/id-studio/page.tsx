@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ProductPageShell, FeatureList, PriceBand } from '@/components/ProductPageShell'
 import pricing from '@/content/products-pricing.json'
+import { idStudioHref } from '@/lib/productOrigins'
 
 export const metadata = {
   title: 'Hyperion ID Studio | ID & Badge Management — Hyperion Tech Hub',
@@ -16,7 +17,7 @@ export default function IdStudioProductPage() {
       badge="New product · ID & badges"
       title={product.name}
       tagline={product.tagline}
-      primaryCta={{ label: 'Open ID Studio', href: '/idstudio' }}
+      primaryCta={{ label: 'Open ID Studio', href: idStudioHref() }}
       secondaryCta={{ label: 'View pricing', href: '#pricing' }}
     >
       <section className="py-20 bg-white">
@@ -51,7 +52,7 @@ export default function IdStudioProductPage() {
           />
           <div className="mt-10">
             <Link
-              href="/idstudio"
+              href={idStudioHref()}
               className="inline-flex items-center justify-center rounded-xl bg-[#1A2BC2] px-6 py-3 text-white font-medium hover:bg-[#0D0D52]"
             >
               Launch Hyperion ID Studio

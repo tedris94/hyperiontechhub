@@ -13,35 +13,50 @@ export default function CareersPage() {
   const jobOpenings = careers.openings.jobs;
   const [selectedJob, setSelectedJob] = useState<number | string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const [successRef, setSuccessRef] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    coverLetter: ''
+    coverLetter: '',
   });
+
+  const successMessage =
+    (careers.application.form as { successMessage?: string }).successMessage ||
+    'Thank you — we received your application and will be in touch soon.';
 
   const handleSubmit = async (e: React.FormEvent, jobId: number | string) => {
     e.preventDefault();
     e.stopPropagation();
     setSubmitting(true);
+    setFormError(null);
+    setSuccessRef(null);
     try {
+      const body = new FormData();
+      body.append('jobId', String(jobId));
+      body.append('fullName', formData.name);
+      body.append('email', formData.email);
+      body.append('phone', formData.phone);
+      body.append('coverLetter', formData.coverLetter);
+      if (resumeFile) body.append('resume', resumeFile);
+
       const res = await fetch('/api/applications', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          jobId,
-          fullName: formData.name,
-          email: formData.email,
-          phone: formData.phone,
-          coverLetter: formData.coverLetter,
-        }),
+        body,
       });
-      if (!res.ok) throw new Error('Submit failed');
-      alert(careers.application.form.submitLabel + ' — We will contact you soon.');
+      const data = (await res.json().catch(() => null)) as {
+        error?: string
+        applicationRef?: string
+      } | null
+      if (!res.ok) throw new Error(data?.error || 'Submit failed');
+      setSuccessRef(data?.applicationRef ?? null);
       setFormData({ name: '', email: '', phone: '', coverLetter: '' });
+      setResumeFile(null);
       setSelectedJob(null);
-    } catch {
-      alert('Could not submit application. Please try again.');
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Could not submit application. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -95,8 +110,36 @@ export default function CareersPage() {
             <h2 className="text-4xl md:text-5xl text-[#1B1C1E] mb-4">{careers.openings.heading}</h2>
             <p className="text-xl text-gray-600">{careers.openings.subheading}</p>
           </div>
+
+          {successRef && (
+            <div className="max-w-4xl mx-auto mb-8 rounded-lg border border-green-200 bg-green-50 px-6 py-4 text-green-900">
+              <p className="font-medium">{successMessage}</p>
+              <p className="mt-1 text-sm">
+                Your reference: <span className="font-semibold">{successRef}</span>
+              </p>
+            </div>
+          )}
+
+          {formError && selectedJob === null && (
+            <div className="max-w-4xl mx-auto mb-8 rounded-lg border border-red-200 bg-red-50 px-6 py-4 text-red-800">
+              {formError}
+            </div>
+          )}
+
           <div className="max-w-4xl mx-auto space-y-6">
-            {jobOpenings.map((job) => (
+            {jobOpenings.length === 0 ? (
+              <div className="bg-white rounded-lg shadow p-10 text-center text-gray-600">
+                <p className="mb-4">There are no open roles right now.</p>
+                <a
+                  href={careers.cta.buttonHref}
+                  className="inline-flex items-center text-[#1A2BC2] font-semibold hover:underline"
+                >
+                  {careers.cta.buttonLabel}
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </a>
+              </div>
+            ) : (
+              jobOpenings.map((job) => (
               <div
                 key={job.id}
                 className="bg-white rounded-lg shadow-lg hover:shadow-xl transition-shadow p-8 cursor-pointer"
@@ -123,7 +166,11 @@ export default function CareersPage() {
                 </div>
                 <p className="text-gray-600 mb-4">{job.description}</p>
                 {selectedJob === job.id && (
-                  <div className="mt-6 pt-6 border-t border-gray-200 space-y-4">
+                  <div
+                    className="mt-6 pt-6 border-t border-gray-200 space-y-4"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {(job.responsibilities?.length ?? 0) > 0 && (
                     <div>
                       <h4 className="text-lg text-[#1B1C1E] mb-2">Responsibilities:</h4>
                       <ul className="space-y-2">
@@ -135,6 +182,8 @@ export default function CareersPage() {
                         ))}
                       </ul>
                     </div>
+                    )}
+                    {(job.requirements?.length ?? 0) > 0 && (
                     <div>
                       <h4 className="text-lg text-[#1B1C1E] mb-2">Requirements:</h4>
                       <ul className="space-y-2">
@@ -146,6 +195,12 @@ export default function CareersPage() {
                         ))}
                       </ul>
                     </div>
+                    )}
+                    {formError && (
+                      <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                        {formError}
+                      </div>
+                    )}
                     <form onSubmit={(e) => void handleSubmit(e, job.id)} className="mt-6 space-y-4">
                       <div className="grid md:grid-cols-2 gap-4">
                         <input
@@ -181,12 +236,20 @@ export default function CareersPage() {
                         onChange={(e) => setFormData({...formData, coverLetter: e.target.value})}
                         required
                       />
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-4">
                         <label className="flex items-center cursor-pointer">
                           <Upload className="w-5 h-5 mr-2 text-[#1A2BC2]" />
                           <span className="text-sm text-gray-600">{careers.application.form.resumeLabel}</span>
-                          <input type="file" className="hidden" accept=".pdf,.doc,.docx" />
+                          <input
+                            type="file"
+                            className="hidden"
+                            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                            onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                          />
                         </label>
+                        {resumeFile && (
+                          <span className="text-sm text-[#1A2BC2]">{resumeFile.name}</span>
+                        )}
                       </div>
                       <button
                         type="submit"
@@ -199,7 +262,8 @@ export default function CareersPage() {
                   </div>
                 )}
               </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
@@ -227,4 +291,3 @@ export default function CareersPage() {
     </div>
   );
 }
-

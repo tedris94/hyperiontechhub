@@ -4,8 +4,10 @@ import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
+import { getGovernanceRoster } from '@/lib/icms/content'
 import { ANAS_WOMEN_DAWAH } from '@/lib/icms/anas-governance'
 import PageHero from '@/components/icms/PageHero'
+import CommitteeRoster from '@/components/icms/CommitteeRoster'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -17,6 +19,7 @@ export default async function WomenDawahPage({ params }: Props) {
   const tenant = mapTenantDoc(doc)
   const base = await getPublicBaseFromHeaders(tenant.slug)
   const content = ANAS_WOMEN_DAWAH
+  const members = await getGovernanceRoster(doc.id, 'women-dawah', ANAS_WOMEN_DAWAH.members)
 
   return (
     <>
@@ -89,9 +92,20 @@ export default async function WomenDawahPage({ params }: Props) {
               </li>
             ))}
           </ol>
-          <p className="mt-12 text-sm italic text-[color:var(--icms-warm-gray)]">
-            Membership roster to be published when the Centre provides the names of serving sisters.
-          </p>
+          <div className="mt-12">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[color:var(--icms-gold)]">
+              Membership
+            </p>
+            <h2 className="icms-display mt-3 text-3xl uppercase text-[color:var(--icms-forest)]">
+              Serving sisters
+            </h2>
+            <div className="mt-8">
+              <CommitteeRoster
+                people={members}
+                emptyLabel="Membership roster to be published when the Centre provides the names of serving sisters."
+              />
+            </div>
+          </div>
         </div>
       </section>
 

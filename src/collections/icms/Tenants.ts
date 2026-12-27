@@ -369,11 +369,12 @@ export const IcmsMemberships: CollectionConfig = {
         label: `ICMS · ${r.replace(/_/g, ' ')}`,
         value: r,
       })),
-      // Only hide `owner` from non-platform actors in Payload admin UI.
-      // Returning [] previously blocked centre owners from assigning any role via API.
+      // Hide `owner` from signed-in non-admins in the admin UI.
+      // No actor (seed / local API) and icmsAssignMembership (centre staff API) may assign every role.
       filterOptions: ({ options, req }) => {
+        if (req.context?.icmsAssignMembership) return options
         const actor = (req.user as { role?: string } | null)?.role
-        if (actor === 'super_admin' || actor === 'admin') return options
+        if (!actor || actor === 'super_admin' || actor === 'admin') return options
         return options.filter((o) => {
           const value = typeof o === 'string' ? o : (o as { value?: string }).value
           return value !== 'owner'

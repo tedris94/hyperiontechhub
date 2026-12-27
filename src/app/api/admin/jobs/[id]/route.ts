@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { getCurrentUser } from '@/lib/auth'
+import { authorizeCapability } from '@/lib/dashboardAuth'
 import {
-  canManageCareers,
   requirementsToPayload,
+  responsibilitiesToPayload,
   slugFromJobTitle,
   toJobResponse,
 } from '@/lib/jobApi'
@@ -20,6 +20,7 @@ type JobPayload = {
   salaryRange?: string
   description?: string
   requirements?: string[]
+  responsibilities?: string[]
   postedDate?: string | null
   status?: 'active' | 'closed'
 }
@@ -32,10 +33,9 @@ function parseId(raw: string): number | string {
 type RouteContext = { params: Promise<{ id: string }> }
 
 export async function PUT(request: Request, { params }: RouteContext) {
-  const user = await getCurrentUser(request)
-  if (!canManageCareers(user?.role)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await authorizeCapability(request, 'careers.manage')
+  if (!auth.ok) return auth.response
+
   try {
     const { id } = await params
     const body = (await request.json()) as JobPayload
@@ -59,6 +59,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
     if (body.requirements !== undefined) {
       data.requirements = requirementsToPayload(body.requirements)
     }
+    if (body.responsibilities !== undefined) {
+      data.responsibilities = responsibilitiesToPayload(body.responsibilities)
+    }
     if (body.postedDate !== undefined) data.postedDate = body.postedDate || null
     if (body.status !== undefined) data.status = body.status === 'closed' ? 'closed' : 'active'
 
@@ -77,10 +80,9 @@ export async function PUT(request: Request, { params }: RouteContext) {
 }
 
 export async function DELETE(request: Request, { params }: RouteContext) {
-  const user = await getCurrentUser(request)
-  if (!canManageCareers(user?.role)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await authorizeCapability(request, 'careers.manage')
+  if (!auth.ok) return auth.response
+
   try {
     const { id } = await params
     const payload = await getPayloadSingleton()

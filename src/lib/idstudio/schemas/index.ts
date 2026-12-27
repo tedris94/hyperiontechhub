@@ -23,6 +23,7 @@ export interface DesignElement {
   bgColor?: string
   borderRadius?: number
   align?: string
+  direction?: 'ltr' | 'rtl'
   locked?: boolean
   visible?: boolean
   zIndex?: number
@@ -72,7 +73,12 @@ export const DYNAMIC_FIELDS = [
   { binding: 'employee.department', label: 'Department' },
   { binding: 'employee.email', label: 'Email' },
   { binding: 'employee.phone', label: 'Phone' },
+  { binding: 'employee.address', label: 'Address' },
+  { binding: 'employee.emergency_contact', label: 'Emergency / next of kin' },
   { binding: 'employee.photo', label: 'Photo' },
+  { binding: 'employee.signature', label: 'Holder signature' },
+  { binding: 'org.authorized_signature', label: 'Authorised signature' },
+  { binding: 'org.authorized_officer', label: 'Authorised officer' },
   { binding: 'org.name', label: 'Organization name' },
   { binding: 'org.address', label: 'Organization address' },
   { binding: 'org.phone', label: 'Organization phone' },

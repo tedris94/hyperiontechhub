@@ -22,7 +22,7 @@ export default async function TenantHomePage({ params }: Props) {
   const variant = getUiVariant(tenant.uiVariant)
   const base = await getPublicBaseFromHeaders(tenant.slug)
 
-  const [events, prayerTimesToday, waqfProjects, page, articles] = await Promise.all([
+  const [events, prayerTimesToday, allWaqfProjects, page, articles] = await Promise.all([
     getEvents(doc.id, 3),
     getPrayerTimesToday(resolvePrayerLocation(doc)),
     getWaqfProjects(doc.id),
@@ -31,17 +31,30 @@ export default async function TenantHomePage({ params }: Props) {
   ])
 
   const upcoming = events.slice(0, 3)
-  const featuredWaqf = waqfProjects[0]
-  const avgProgress =
-    waqfProjects.length > 0
-      ? Math.round(waqfProjects.reduce((s, p) => s + p.progress, 0) / waqfProjects.length)
-      : 0
-  const campaignProgress = featuredWaqf?.progress ?? avgProgress
-  const campaignGoal = page.waqfGoalAmount || featuredWaqf?.goalAmount || 50_000_000
+  // Paused / archived projects stay out of the public list; completed ones still count toward totals.
+  const activeProjects = allWaqfProjects.filter((p) => (p.status || 'Active') === 'Active')
+  const countedProjects = allWaqfProjects.filter((p) => ['Active', 'Completed'].includes(p.status || 'Active'))
+  const featuredWaqf = activeProjects[0]
+  const sumGoal = countedProjects.reduce((s, p) => s + (Number(p.goalAmount) || 0), 0)
+  const sumRaised = countedProjects.reduce((s, p) => s + (Number(p.raisedAmount) || 0), 0)
+  // Goal priority: the "Campaign goal" set on the home page editor, else the sum of project goals.
+  // When neither is set the goal (and progress bar) is hidden on the public page — 0 means "none".
+  const campaignGoal =
+    Number(page.waqfGoalAmount) > 0 ? Number(page.waqfGoalAmount) : sumGoal > 0 ? sumGoal : 0
   const campaignRaised =
-    featuredWaqf?.raisedAmount != null
-      ? featuredWaqf.raisedAmount
-      : Math.round((campaignGoal * campaignProgress) / 100)
+    sumGoal > 0 || countedProjects.some((p) => p.raisedAmount != null)
+      ? sumRaised
+      : campaignGoal > 0
+        ? Math.round(
+            (campaignGoal *
+              (activeProjects.length
+                ? activeProjects.reduce((s, p) => s + p.progress, 0) / activeProjects.length
+                : 0)) /
+              100,
+          )
+        : 0
+  const campaignProgress =
+    campaignGoal > 0 ? Math.min(100, Math.round((campaignRaised / campaignGoal) * 100)) : 0
 
   return (
     <HomePageSections
@@ -50,7 +63,7 @@ export default async function TenantHomePage({ params }: Props) {
       page={page}
       prayerTimesToday={prayerTimesToday}
       upcoming={upcoming}
-      waqfProjects={waqfProjects}
+      waqfProjects={activeProjects}
       articles={articles}
       campaignProgress={campaignProgress}
       campaignGoal={campaignGoal}

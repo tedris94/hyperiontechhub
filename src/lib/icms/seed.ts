@@ -259,7 +259,9 @@ export async function seedTenantDemoContent(
           | 'islamiyyah'
           | 'khutba'
           | 'zakah'
-          | 'ramadan',
+          | 'ramadan'
+          | 'terms'
+          | 'privacy',
         heroTitle: page.heroTitle,
         heroSubtitle: page.heroSubtitle,
         introHeading: page.introHeading,
@@ -379,6 +381,8 @@ export async function upsertAnasTenant(payload: Payload): Promise<string | numbe
     domainLabel: ANAS_TENANT.domainLabel,
     uiVariant: ANAS_TENANT.uiVariant,
     homeSectionOrder: ANAS_TENANT.homeSectionOrder,
+    navigation: ANAS_TENANT.navigation,
+    showPublicLogin: ANAS_TENANT.showPublicLogin ?? false,
     customDomainStatus: 'none' as const,
     prayer: ANAS_TENANT.prayer,
     bank: ANAS_TENANT.bank,
@@ -427,11 +431,12 @@ export async function ensureOwnerMembership(
     limit: 1,
     overrideAccess: true,
   })
-  if (mem.totalDocs === 0) {
+    if (mem.totalDocs === 0) {
     await payload.create({
       collection: 'icms-memberships',
       data: { user: userId, tenant: Number(tenantId), role: 'owner', status: 'active' },
       overrideAccess: true,
+      context: { icmsAssignMembership: true },
     })
   }
 }
@@ -475,6 +480,7 @@ export async function ensureIcmsDemoMemberships(
         collection: 'icms-memberships',
         data: { user: user.id, tenant: dbTenantId, role, status: 'active' },
         overrideAccess: true,
+        context: { icmsAssignMembership: true },
       })
     }
   }

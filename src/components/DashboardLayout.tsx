@@ -1,14 +1,15 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import SessionKeepAlive from '@/components/SessionKeepAlive';
 import { Button } from './ui/button';
-import { 
-  LayoutDashboard, 
-  GraduationCap, 
-  Briefcase, 
-  BookOpen, 
+import {
+  LayoutDashboard,
+  GraduationCap,
+  Briefcase,
+  BookOpen,
   LogOut,
   Home,
   User,
@@ -26,11 +27,18 @@ import {
   Receipt,
   Menu,
   X,
-  Building2
+  Building2,
+  Mail,
+  type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import ImpersonationBanner from '@/components/ImpersonationBanner';
+import {
+  DASHBOARD_MENU,
+  hasAnyCapability,
+  type DashboardMenuItem,
+} from '@/lib/capabilities';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -40,7 +48,7 @@ interface DashboardLayoutProps {
 
 interface NavItem {
   label: string;
-  icon: any;
+  icon: LucideIcon;
   path: string;
 }
 
@@ -50,82 +58,106 @@ type IcmsTenantLink = {
   tenant: { shortName: string; slug: string }
 }
 
-// Role-based navigation configuration
-const getRoleNavigation = (role: string): NavItem[] => {
-  const commonItems: NavItem[] = [
-    { label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-    { label: 'Home', icon: Home, path: '/' }
-  ];
+const MENU_ICONS: Record<string, LucideIcon> = {
+  home: LayoutDashboard,
+  analytics: BarChart3,
+  contacts: Mail,
+  consultations: Calendar,
+  team: Users,
+  careers: Briefcase,
+  applications: FileText,
+  hr: Users,
+  cms: Folder,
+  users: Users,
+  roles: Settings,
+  settings: Settings,
+  audit: FileText,
+  lms: GraduationCap,
+  edusuite: GraduationCap,
+};
 
-  const roleSpecificItems: Record<string, NavItem[]> = {
-    'super_admin': [
-      ...commonItems,
-      { label: 'Analytics', icon: BarChart3, path: '/dashboard/analytics' },
-      { label: 'Users', icon: Users, path: '/dashboard/users' },
-      { label: 'Roles', icon: Settings, path: '/dashboard/roles' },
-      { label: 'Settings', icon: Settings, path: '/dashboard/settings' },
-      { label: 'CMS', icon: Folder, path: '/dashboard/cms' },
-      { label: 'LMS', icon: GraduationCap, path: '/dashboard/lms' },
+function capabilityNavItems(capabilities: string[]): NavItem[] {
+  const items: NavItem[] = [
+    { label: 'Home', icon: Home, path: '/' },
+  ]
+
+  for (const item of DASHBOARD_MENU as DashboardMenuItem[]) {
+    if (!hasAnyCapability(capabilities, item.capabilities)) continue
+    items.push({
+      label: item.label,
+      icon: MENU_ICONS[item.id] ?? Folder,
+      path: item.path,
+    })
+  }
+
+  return items
+}
+
+/** Role-only paths not covered by DASHBOARD_MENU (LMS learners, consultants, etc.). */
+function roleExtraNavigation(role: string): NavItem[] {
+  const extras: Record<string, NavItem[]> = {
+    super_admin: [
       { label: 'ICMS Platform', icon: Building2, path: '/icms/platform' },
-      { label: 'Audit Trail', icon: FileText, path: '/dashboard/audit' },
       { label: 'Payload Admin', icon: Settings, path: '/admin' },
       { label: 'Documents', icon: FileText, path: '/documents' },
     ],
-    'admin': [
-      ...commonItems,
-      { label: 'Analytics', icon: BarChart3, path: '/dashboard/analytics' },
-      { label: 'Users', icon: Users, path: '/dashboard/users' },
-      { label: 'CMS', icon: Folder, path: '/dashboard/cms' },
-      { label: 'LMS', icon: GraduationCap, path: '/dashboard/lms' },
+    admin: [
       { label: 'ICMS Platform', icon: Building2, path: '/icms/platform' },
-      { label: 'Audit Trail', icon: FileText, path: '/dashboard/audit' },
       { label: 'Documents', icon: FileText, path: '/documents' },
     ],
-    'student': [
-      ...commonItems,
+    student: [
       { label: 'Browse Courses', icon: BookOpen, path: '/courses' },
       { label: 'My learning', icon: BookOpen, path: '/student/my-courses' },
       { label: 'Assignments', icon: CheckSquare, path: '/student/assignments' },
       { label: 'Grades', icon: Award, path: '/student/grades' },
       { label: 'Resources', icon: Folder, path: '/student/resources' },
-      { label: 'Certificates', icon: Award, path: '/student/certificates' }
+      { label: 'Certificates', icon: Award, path: '/student/certificates' },
     ],
-    'instructor': [
-      ...commonItems,
+    instructor: [
       { label: 'My Courses', icon: GraduationCap, path: '/instructor/courses' },
       { label: 'Students', icon: Users, path: '/instructor/students' },
       { label: 'Analytics', icon: BarChart3, path: '/instructor/analytics' },
-      { label: 'Course Materials', icon: Folder, path: '/instructor/materials' }
+      { label: 'Course Materials', icon: Folder, path: '/instructor/materials' },
     ],
-    'consultant': [
-      ...commonItems,
+    consultant: [
       { label: 'My Projects', icon: Briefcase, path: '/consultant/projects' },
       { label: 'Clients', icon: Users, path: '/consultant/clients' },
       { label: 'Appointments', icon: Calendar, path: '/consultant/appointments' },
       { label: 'Reports', icon: BarChart3, path: '/consultant/reports' },
-      { label: 'Resources', icon: Folder, path: '/consultant/resources' }
+      { label: 'Resources', icon: Folder, path: '/consultant/resources' },
     ],
-    'subscriber': [
-      ...commonItems,
+    subscriber: [
       { label: 'My Subscriptions', icon: Package, path: '/subscriber/subscriptions' },
       { label: 'Resources', icon: Folder, path: '/subscriber/resources' },
-      { label: 'Support', icon: HelpCircle, path: '/subscriber/support' }
+      { label: 'Support', icon: HelpCircle, path: '/subscriber/support' },
     ],
-    'client': [
-      ...commonItems,
+    client: [
       { label: 'My Projects', icon: Briefcase, path: '/client/projects' },
       { label: 'Invoices', icon: Receipt, path: '/client/invoices' },
       { label: 'Documents', icon: FileText, path: '/client/documents' },
       { label: 'Support Tickets', icon: MessageSquare, path: '/client/support' },
-      { label: 'Schedule Consultation', icon: Calendar, path: '/consultation' }
-    ]
-  };
+      { label: 'Schedule Consultation', icon: Calendar, path: '/consultation' },
+    ],
+  }
 
-  return roleSpecificItems[role] || commonItems;
-};
+  return extras[role] ?? []
+}
+
+function buildNavigation(role: string, capabilities: string[]): NavItem[] {
+  const fromCaps = capabilityNavItems(capabilities)
+  const extras = roleExtraNavigation(role)
+  const seen = new Set(fromCaps.map((i) => i.path))
+  const merged = [...fromCaps]
+  for (const item of extras) {
+    if (seen.has(item.path)) continue
+    seen.add(item.path)
+    merged.push(item)
+  }
+  return merged
+}
 
 export function DashboardLayout({ children, title }: DashboardLayoutProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, capabilities } = useAuth();
   const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [icmsTenants, setIcmsTenants] = useState<IcmsTenantLink[]>([]);
@@ -168,14 +200,19 @@ export function DashboardLayout({ children, title }: DashboardLayoutProps) {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  const navigationItems = user ? getRoleNavigation(user.role) : [];
+  const navigationItems = useMemo(
+    () => (user ? buildNavigation(user.role, capabilities) : []),
+    [user, capabilities],
+  );
 
   const isActivePath = (path: string) => {
-    return pathname === path;
+    if (path === '/dashboard') return pathname === '/dashboard'
+    return pathname === path || pathname.startsWith(`${path}/`)
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {user ? <SessionKeepAlive /> : null}
       <ImpersonationBanner />
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="w-full px-4 lg:px-8 py-4 max-w-[1920px] mx-auto">

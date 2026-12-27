@@ -39,12 +39,15 @@ export default function LoginPage() {
   const router = useRouter()
   const [redirectMessage, setRedirectMessage] = useState('')
   const [returnTo, setReturnTo] = useState('/dashboard')
+  const [icmsOperatorLogin, setIcmsOperatorLogin] = useState(false)
 
   useEffect(() => {
     if (typeof window === 'undefined') return
     const params = new URLSearchParams(window.location.search)
     setRedirectMessage(params.get('message') || '')
-    setReturnTo(params.get('returnTo') || '/dashboard')
+    const next = params.get('returnTo') || '/dashboard'
+    setReturnTo(next)
+    setIcmsOperatorLogin(next.includes('/icms/admin'))
   }, [])
 
   useEffect(() => {
@@ -137,7 +140,9 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl text-center">Welcome Back</CardTitle>
           <CardDescription className="text-center">
-            Sign in to your Hyperion Tech Hub account
+            {icmsOperatorLogin
+              ? 'Sign in with the centre operator (super admin) account'
+              : 'Sign in to your Hyperion Tech Hub account'}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
@@ -173,7 +178,12 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">Password</Label>
+                  <Link href="/forgot-password" className="text-sm text-[#1A2BC2] hover:underline">
+                    Forgot password?
+                  </Link>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <Input
@@ -187,6 +197,7 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                     className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
                     onClick={() => setShowPassword(!showPassword)}
                   >

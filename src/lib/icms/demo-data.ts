@@ -73,7 +73,7 @@ export const committeeMembers: CommitteeMember[] = [
     committeeType: 'shurah',
     status: 'active',
     phone: '+234 803 111 2201',
-    email: 'shurah@anasbnmalik.org',
+    email: 'shurah@anasbnmalikic.org',
     termStart: '2024-01-01',
     termEnd: '2026-12-31',
     bio: 'Chairs the Shurah council, guiding strategic decisions and community accountability.',
@@ -87,7 +87,7 @@ export const committeeMembers: CommitteeMember[] = [
     committeeType: 'shurah',
     status: 'active',
     phone: '+234 802 444 1190',
-    email: 'secretary@anasbnmalik.org',
+    email: 'secretary@anasbnmalikic.org',
     termStart: '2024-01-01',
     termEnd: '2026-12-31',
     bio: 'Records Shurah deliberations, circulates minutes, and follows up on resolutions.',
@@ -112,7 +112,7 @@ export const committeeMembers: CommitteeMember[] = [
     committeeType: 'hr',
     status: 'active',
     phone: '+234 701 555 8832',
-    email: 'hr@anasbnmalik.org',
+    email: 'hr@anasbnmalikic.org',
     termStart: '2025-01-01',
     bio: 'Oversees volunteer appointments, staff onboarding, and code-of-conduct matters.',
     sortOrder: 3,
@@ -275,59 +275,11 @@ export const articles: Article[] = [
   },
 ]
 
-export const waqfProjects: WaqfProject[] = [
-  {
-    id: '1',
-    title: 'Mosque Facility Endowment',
-    summary:
-      'Long-term upkeep for the prayer hall, ablution areas, and community spaces so worship remains dignified and continuous.',
-    status: 'Active',
-    progress: 62,
-  },
-  {
-    id: '2',
-    title: 'Islamiya Learning Support',
-    summary:
-      'Books, teaching materials, and classroom support for children and adults seeking grounded Islamic education.',
-    status: 'Active',
-    progress: 41,
-  },
-]
+/** Seeded demo projects removed — the Centre publishes real Waqf projects from the admin. */
+export const waqfProjects: WaqfProject[] = []
 
-export const donations: DonationTxn[] = [
-  {
-    id: 'DN-1042',
-    donor: 'Anonymous',
-    amount: 50000,
-    fund: 'Zakah',
-    status: 'Completed',
-    date: '2026-08-02',
-  },
-  {
-    id: 'DN-1041',
-    donor: 'Musa Ibrahim',
-    amount: 25000,
-    fund: 'Mosque',
-    status: 'Completed',
-    date: '2026-08-01',
-  },
-  {
-    id: 'DN-1040',
-    donor: 'Aisha Mohammed',
-    amount: 100000,
-    fund: 'Waqf',
-    status: 'Completed',
-    date: '2026-07-30',
-  },
-  {
-    id: 'DN-1039',
-    donor: 'Family Circle',
-    amount: 15000,
-    fund: 'Education',
-    status: 'Completed',
-    date: '2026-07-28',
-  },
-]
+/** Seeded demo donations removed — real gifts are recorded from the admin. */
+export const donations: DonationTxn[] = []
 
 export const islamiyyahClasses: IslamiyyahClass[] = [
   {

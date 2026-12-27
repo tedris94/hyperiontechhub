@@ -40,7 +40,8 @@ export default function IdStudioOnboardingPage() {
               })
             }
             sessionStorage.removeItem('idstudio-org-draft')
-            router.push('/idstudio/app')
+            const intent = sessionStorage.getItem('idstudio-plan-intent')
+            router.push(intent ? '/idstudio/app/billing' : '/idstudio/app')
           } catch (e) {
             setError(e instanceof Error ? e.message : 'Could not create organization')
             throw e

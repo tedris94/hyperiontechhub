@@ -2,11 +2,12 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
-import { getIslamiyyahClasses, getPageContent } from '@/lib/icms/content'
+import { getGovernanceRoster, getIslamiyyahClasses, getPageContent } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import PageHero from '@/components/icms/PageHero'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
 import { ANAS_ISLAMIYA_BOARD } from '@/lib/icms/anas-governance'
+import CommitteeRoster from '@/components/icms/CommitteeRoster'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -24,6 +25,10 @@ export default async function IslamiyyahPage({ params }: Props) {
     getIslamiyyahClasses(doc.id),
     getPageContent(doc.id, 'islamiyyah'),
   ])
+  const boardMembers =
+    slug === 'anas-bn-malik'
+      ? await getGovernanceRoster(doc.id, 'islamiya', ANAS_ISLAMIYA_BOARD.members)
+      : ANAS_ISLAMIYA_BOARD.members
   const openCount = classes.filter((c) => c.status === 'Open').length
   const studentSeats = classes.reduce((s, c) => s + c.enrolled, 0)
 
@@ -220,9 +225,9 @@ export default async function IslamiyyahPage({ params }: Props) {
             <p className="mt-5 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
               {ANAS_ISLAMIYA_BOARD.intro}
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
-              {ANAS_ISLAMIYA_BOARD.leadershipNote}
-            </p>
+            <div className="mt-8">
+              <CommitteeRoster people={boardMembers} />
+            </div>
             <h3 className="icms-display mt-8 text-xl uppercase text-[color:var(--icms-forest)]">
               Functions
             </h3>

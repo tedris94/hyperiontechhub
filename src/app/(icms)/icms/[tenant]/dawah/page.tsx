@@ -2,7 +2,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
-import { getPageContent } from '@/lib/icms/content'
+import { getGovernanceRoster, getPageContent } from '@/lib/icms/content'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
 import { ICMS_MEDIA } from '@/lib/icms/media-assets'
 import { ANAS_DAWAH_MEMBERS } from '@/lib/icms/anas-governance'
@@ -22,6 +22,10 @@ export default async function DawahPage({ params }: Props) {
   const tenant = mapTenantDoc(doc)
   const page = await getPageContent(doc.id, 'dawah')
   const base = await getPublicBaseFromHeaders(tenant.slug)
+  const members =
+    slug === 'anas-bn-malik'
+      ? await getGovernanceRoster(doc.id, 'dawah', ANAS_DAWAH_MEMBERS)
+      : []
   const blocks = page.blocks || []
   const profileBlocks = blocks.slice(0, 3)
   const activityBlocks = blocks.slice(3, 6)
@@ -101,7 +105,7 @@ export default async function DawahPage({ params }: Props) {
               {peopleBlock?.title || 'Membership of DSC'}
             </h2>
             <div className="mt-10">
-              <CommitteeRoster people={ANAS_DAWAH_MEMBERS} />
+              <CommitteeRoster people={members} />
             </div>
           </div>
         </section>

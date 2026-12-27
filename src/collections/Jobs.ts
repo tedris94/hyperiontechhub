@@ -26,6 +26,11 @@ export const Jobs: CollectionConfig = {
       fields: [{ name: 'item', type: 'text', required: true }],
     },
     {
+      name: 'responsibilities',
+      type: 'array',
+      fields: [{ name: 'item', type: 'text', required: true }],
+    },
+    {
       name: 'postedDate',
       type: 'date',
       admin: { date: { pickerAppearance: 'dayAndTime' } },

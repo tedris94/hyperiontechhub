@@ -13,6 +13,17 @@ export type SchoolDoc = {
   currentSession?: string
   status?: string
   primaryColor?: string
+  secondaryColor?: string
+  logoUrl?: string
+  locale?: string
+  textDirection?: string
+  reportCardTemplate?: string
+  registrationPrefix?: string
+  blacklistEnabled?: boolean
+  roleCapabilities?: Record<string, string[]> | null
+  address?: string
+  phone?: string
+  email?: string
 }
 
 export type MembershipDoc = {
@@ -31,8 +42,12 @@ export async function getSchoolBySlug(slug: string): Promise<SchoolDoc | null> {
     where: { slug: { equals: slug } },
     limit: 1,
     depth: 0,
+    overrideAccess: true,
   })
-  return (result.docs[0] as SchoolDoc | undefined) || null
+  const school = (result.docs[0] as SchoolDoc | undefined) || null
+  if (!school) return null
+  if (school.status === 'suspended') return null
+  return school
 }
 
 export async function getUserMemberships(userId: string | number): Promise<MembershipDoc[]> {
@@ -45,6 +60,7 @@ export async function getUserMemberships(userId: string | number): Promise<Membe
     },
     depth: 1,
     limit: 50,
+    overrideAccess: true,
   })
   return result.docs as unknown as MembershipDoc[]
 }

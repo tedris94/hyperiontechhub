@@ -31,6 +31,8 @@ async function main() {
   console.log('Initializing Payload (create-only, ID Studio scope)…')
   const payload = await getPayload({ config, key: `create-idstudio:${Date.now()}` })
   const adapter = payload.db as ExecAdapter
+  const { ensureIdstudioProductColumns: ensureColumnsEarly } = await import('./ensurePayloadRelColumns.js')
+  await ensureColumnsEarly(adapter)
 
   const { generateDrizzleJson, generateMigration } = adapter.requireDrizzleKit()
   const idstudioOnly = filterSnapshotToIdstudio(generateDrizzleJson(adapter.schema))
@@ -88,7 +90,7 @@ async function main() {
   await ensurePayloadRelColumns(adapter, idstudioSlugs)
   // Runtime Payload loads every product collection; lock checks fail if HR/edu/icms
   // rel columns are missing even when only ID Studio tables were pushed.
-  const { ensureAllPayloadRelColumns, ensureIdstudioAssetFileDataColumn } = await import(
+  const { ensureAllPayloadRelColumns, ensureIdstudioAssetFileDataColumn, ensureIdstudioProductColumns } = await import(
     './ensurePayloadRelColumns.js'
   )
   await ensureAllPayloadRelColumns(
@@ -96,6 +98,7 @@ async function main() {
     payload.config.collections.map((c) => c.slug),
   )
   await ensureIdstudioAssetFileDataColumn(adapter)
+  await ensureIdstudioProductColumns(adapter)
 
   console.log('ID Studio collections:', idstudioSlugs.join(', '))
 

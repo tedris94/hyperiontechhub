@@ -1,33 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentUser } from '@/lib/auth'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
-import { isPlatformAdmin } from '@/collections/edusuite/shared'
-import { resolveTenantAccess } from '@/lib/edusuite/tenant'
+import { requireModule, requireSchoolAccess } from '@/lib/edusuite/guard'
 import {
   computeResult,
   DEFAULT_GRADING_SCALE,
   letterGrade,
+  subjectTotalFromParts,
   type GradeBand,
 } from '@/lib/edusuite/grading'
 import { autoRemark } from '@/lib/edusuite/grading'
 
-/** GET: load mark sheet + students for class/exam/year/subject */
+function numOrUndef(value: unknown): number | undefined {
+  if (value == null || String(value).trim() === '') return undefined
+  const n = Number(value)
+  return Number.isNaN(n) ? undefined : n
+}
+
 export async function GET(req: NextRequest) {
   if (!isPayloadEnabled()) return NextResponse.json({ error: 'Payload disabled' }, { status: 503 })
   const user = await getCurrentUser(req)
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
   const schoolSlug = req.nextUrl.searchParams.get('schoolSlug') || ''
   const className = req.nextUrl.searchParams.get('className') || ''
   const exam = req.nextUrl.searchParams.get('exam') || ''
   const year = req.nextUrl.searchParams.get('year') || ''
   const subject = req.nextUrl.searchParams.get('subject') || ''
 
-  const access = await resolveTenantAccess(user, schoolSlug)
-  if (!access) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const gate = await requireSchoolAccess(user, schoolSlug)
+  if (gate instanceof NextResponse) return gate
+  const denied = requireModule(gate, 'marks')
+  if (denied) return denied
 
   const payload = await getPayloadSingleton()
-  const schoolId = access.school.id
+  const schoolId = gate.school.id
 
   const students = await payload.find({
     collection: 'edu-students',
@@ -39,7 +44,7 @@ export async function GET(req: NextRequest) {
         { status: { equals: 'active' } },
       ],
     },
-    limit: 200,
+    limit: 500,
     sort: 'rollNo',
     overrideAccess: true,
   })
@@ -62,16 +67,19 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     students: students.docs,
     markSheet: existing.docs[0] || null,
-    school: access.school,
+    school: {
+      id: gate.school.id,
+      slug: gate.school.slug,
+      name: gate.school.name,
+      currentTerm: gate.school.currentTerm,
+      currentSession: gate.school.currentSession,
+    },
   })
 }
 
-/** POST: save mark sheet scores */
 export async function POST(req: NextRequest) {
   if (!isPayloadEnabled()) return NextResponse.json({ error: 'Payload disabled' }, { status: 503 })
   const user = await getCurrentUser(req)
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
   const body = await req.json()
   const schoolSlug = String(body.schoolSlug || '')
   const className = String(body.className || '')
@@ -84,15 +92,21 @@ export async function POST(req: NextRequest) {
     studentName?: string
     rollNo?: string
     score?: string
+    term1?: string
+    term2?: string
+    term3?: string
+    examScore?: string
   }>
 
-  const access = await resolveTenantAccess(user, schoolSlug)
-  if (!access) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const gate = await requireSchoolAccess(user, schoolSlug)
+  if (gate instanceof NextResponse) return gate
+  const denied = requireModule(gate, 'marks')
+  if (denied) return denied
 
   const payload = await getPayloadSingleton()
   const fullSchool = await payload.findByID({
     collection: 'schools',
-    id: access.school.id,
+    id: gate.school.id,
     depth: 0,
     overrideAccess: true,
   })
@@ -100,14 +114,15 @@ export async function POST(req: NextRequest) {
     DEFAULT_GRADING_SCALE) as GradeBand[]
 
   const scored = scores.map((s) => {
-    const n = Number(s.score)
+    const total = subjectTotalFromParts(s)
+    const n = Number(total)
     const grade =
-      s.score && String(s.score).toUpperCase() === 'ABS'
+      String(total).toUpperCase() === 'ABS'
         ? 'ABS'
         : !Number.isNaN(n)
           ? letterGrade(n, scale)
           : ''
-    return { ...s, grade }
+    return { ...s, score: total == null ? s.score : String(total), grade }
   })
 
   const title = `${className} · ${subject} · ${exam} · ${year}`
@@ -115,7 +130,7 @@ export async function POST(req: NextRequest) {
     collection: 'edu-marks',
     where: {
       and: [
-        { school: { equals: access.school.id } },
+        { school: { equals: gate.school.id } },
         { className: { equals: className } },
         { exam: { equals: exam } },
         { year: { equals: year } },
@@ -127,7 +142,7 @@ export async function POST(req: NextRequest) {
   })
 
   const data = {
-    school: Number(access.school.id),
+    school: Number(gate.school.id),
     title,
     className,
     exam,
@@ -143,28 +158,23 @@ export async function POST(req: NextRequest) {
     doc = await payload.update({
       collection: 'edu-marks',
       id: existing.docs[0].id,
-      data: data as any,
-      user,
-      overrideAccess: isPlatformAdmin(user),
+      data: data as never,
+      overrideAccess: true,
     })
   } else {
     doc = await payload.create({
       collection: 'edu-marks',
-      data: data as any,
-      user,
-      overrideAccess: isPlatformAdmin(user),
+      data: data as never,
+      overrideAccess: true,
     })
   }
 
   return NextResponse.json({ markSheet: doc })
 }
 
-/** PUT: publish all subjects for class+exam+year into edu-results cards */
 export async function PUT(req: NextRequest) {
   if (!isPayloadEnabled()) return NextResponse.json({ error: 'Payload disabled' }, { status: 503 })
   const user = await getCurrentUser(req)
-  if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-
   const body = await req.json()
   const schoolSlug = String(body.schoolSlug || '')
   const className = String(body.className || '')
@@ -172,13 +182,15 @@ export async function PUT(req: NextRequest) {
   const year = String(body.year || '')
   const publish = body.publish !== false
 
-  const access = await resolveTenantAccess(user, schoolSlug)
-  if (!access) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const gate = await requireSchoolAccess(user, schoolSlug)
+  if (gate instanceof NextResponse) return gate
+  const denied = requireModule(gate, 'marks')
+  if (denied) return denied
 
   const payload = await getPayloadSingleton()
   const fullSchool = await payload.findByID({
     collection: 'schools',
-    id: access.school.id,
+    id: gate.school.id,
     depth: 0,
     overrideAccess: true,
   })
@@ -186,18 +198,20 @@ export async function PUT(req: NextRequest) {
     DEFAULT_GRADING_SCALE) as GradeBand[]
   const passMark = Number((fullSchool as { passMark?: number }).passMark ?? 40)
   const principalRemark = (fullSchool as { principalAutoRemark?: string }).principalAutoRemark
+  const ratingScales = ((fullSchool as { ratingScales?: Array<{ item?: string }> }).ratingScales ||
+    []) as Array<{ item?: string }>
 
   const markSheets = await payload.find({
     collection: 'edu-marks',
     where: {
       and: [
-        { school: { equals: access.school.id } },
+        { school: { equals: gate.school.id } },
         { className: { equals: className } },
         { exam: { equals: exam } },
         { year: { equals: year } },
       ],
     },
-    limit: 100,
+    limit: 200,
     overrideAccess: true,
   })
 
@@ -206,11 +220,27 @@ export async function PUT(req: NextRequest) {
     studentName?: string
     rollNo?: string
     score?: string
+    term1?: string
+    term2?: string
+    term3?: string
+    examScore?: string
   }
 
   const byStudent = new Map<
     string,
-    { studentId: string | number; studentName: string; rollNo: string; subjects: Array<{ name: string; score: unknown }> }
+    {
+      studentId: string | number
+      studentName: string
+      rollNo: string
+      subjects: Array<{
+        name: string
+        score: unknown
+        term1?: unknown
+        term2?: unknown
+        term3?: unknown
+        examScore?: unknown
+      }>
+    }
   >()
 
   for (const sheet of markSheets.docs) {
@@ -227,21 +257,30 @@ export async function PUT(req: NextRequest) {
           subjects: [],
         })
       }
-      byStudent.get(key)!.subjects.push({ name: subject, score: row.score })
+      byStudent.get(key)!.subjects.push({
+        name: subject,
+        score: row.score,
+        term1: row.term1,
+        term2: row.term2,
+        term3: row.term3,
+        examScore: row.examScore,
+      })
     }
   }
 
   const students = await payload.find({
     collection: 'edu-students',
     where: {
-      and: [{ school: { equals: access.school.id } }, { className: { equals: className } }],
+      and: [{ school: { equals: gate.school.id } }, { className: { equals: className } }],
     },
-    limit: 200,
+    limit: 500,
     overrideAccess: true,
   })
   const studentMap = new Map(students.docs.map((s) => [String(s.id), s]))
 
-  let created = 0
+  const pending: Array<{ studentId: string | number; average: number; data: Record<string, unknown> }> =
+    []
+
   for (const [, entry] of byStudent) {
     const computed = computeResult(entry.subjects, scale, passMark)
     const stud = studentMap.get(String(entry.studentId)) as
@@ -250,12 +289,62 @@ export async function PUT(req: NextRequest) {
     const title = `${entry.studentName || stud?.title || 'Student'} · ${exam} · ${year}`
     const teacherRemark = autoRemark(computed.average, computed.resultStatus)
 
+    pending.push({
+      studentId: entry.studentId,
+      average: computed.average,
+      data: {
+        school: Number(gate.school.id),
+        title,
+        student: Number(entry.studentId),
+        studentName: entry.studentName || stud?.title || '',
+        rollNo: entry.rollNo || stud?.rollNo || '',
+        regiNo: stud?.regiNo || '',
+        className,
+        groupName: stud?.groupName || '',
+        exam,
+        year,
+        subjects: computed.subjects.map((s, idx) => {
+          const src = entry.subjects[idx]
+          const ca =
+            (numOrUndef(src?.term1) || 0) + (numOrUndef(src?.term2) || 0) + (numOrUndef(src?.term3) || 0)
+          return {
+            name: s.name,
+            term1: numOrUndef(src?.term1),
+            term2: numOrUndef(src?.term2),
+            term3: numOrUndef(src?.term3),
+            caTotal: ca || undefined,
+            examScore: numOrUndef(src?.examScore),
+            score: s.score ?? undefined,
+            grade: s.grade,
+            points: s.points,
+            remark: s.remark,
+          }
+        }),
+        totalScore: computed.totalScore,
+        average: computed.average,
+        gpa: computed.gpa,
+        resultStatus: computed.resultStatus,
+        teacherRemark,
+        principalRemark: principalRemark || undefined,
+        published: publish,
+        ratings: ratingScales
+          .filter((r) => r.item)
+          .map((r) => ({ label: r.item, value: computed.average >= 70 ? 'A' : computed.average >= 50 ? 'B' : 'C' })),
+      },
+    })
+  }
+
+  pending.sort((a, b) => b.average - a.average)
+  let created = 0
+  for (let i = 0; i < pending.length; i++) {
+    const row = pending[i]
+    const data = { ...row.data, position: `${i + 1} / ${pending.length}` }
     const existing = await payload.find({
       collection: 'edu-results',
       where: {
         and: [
-          { school: { equals: access.school.id } },
-          { student: { equals: entry.studentId } },
+          { school: { equals: gate.school.id } },
+          { student: { equals: row.studentId } },
           { exam: { equals: exam } },
           { year: { equals: year } },
         ],
@@ -263,48 +352,18 @@ export async function PUT(req: NextRequest) {
       limit: 1,
       overrideAccess: true,
     })
-
-    const data = {
-      school: Number(access.school.id),
-      title,
-      student: Number(entry.studentId),
-      studentName: entry.studentName || stud?.title || '',
-      rollNo: entry.rollNo || stud?.rollNo || '',
-      regiNo: stud?.regiNo || '',
-      className,
-      groupName: stud?.groupName || '',
-      exam,
-      year,
-      subjects: computed.subjects.map((s) => ({
-        name: s.name,
-        score: s.score ?? undefined,
-        grade: s.grade,
-        points: s.points,
-        remark: s.remark,
-      })),
-      totalScore: computed.totalScore,
-      average: computed.average,
-      gpa: computed.gpa,
-      resultStatus: computed.resultStatus,
-      teacherRemark,
-      principalRemark: principalRemark || undefined,
-      published: publish,
-    }
-
     if (existing.totalDocs > 0) {
       await payload.update({
         collection: 'edu-results',
         id: existing.docs[0].id,
-        data: data as any,
-        user,
-        overrideAccess: isPlatformAdmin(user),
+        data: data as never,
+        overrideAccess: true,
       })
     } else {
       await payload.create({
         collection: 'edu-results',
-        data: data as any,
-        user,
-        overrideAccess: isPlatformAdmin(user),
+        data: data as never,
+        overrideAccess: true,
       })
     }
     created += 1

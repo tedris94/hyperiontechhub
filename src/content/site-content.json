@@ -22,7 +22,8 @@
       { "label": "SMEs", "href": "/industries/smes" },
       { "label": "Training", "href": "/training" },
       { "label": "Portfolio", "href": "/portfolio" },
-      { "label": "Courses", "href": "/courses" }
+      { "label": "Courses", "href": "/courses" },
+      { "label": "Careers", "href": "/careers" }
     ],
     "cta": {
       "loginLabel": "Login",
@@ -286,8 +287,9 @@
         "emailPlaceholder": "Email",
         "phonePlaceholder": "Phone Number",
         "coverLetterPlaceholder": "Cover Letter",
-        "resumeLabel": "Upload Resume",
-        "submitLabel": "Submit Application"
+        "resumeLabel": "Upload Resume (PDF or Word)",
+        "submitLabel": "Submit Application",
+        "successMessage": "Thank you — we received your application and will be in touch soon."
       }
     },
     "cta": {

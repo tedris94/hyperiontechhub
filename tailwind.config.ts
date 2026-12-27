@@ -10,11 +10,21 @@ const config: Config = {
         poppins: ['Poppins', 'sans-serif'],
         inter: ['Inter', 'sans-serif'],
         clinton: ['Clinton', 'sans-serif'],
+        display: ['Outfit', 'Inter', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       colors: {
         primary: {
           DEFAULT: '#1A2BC2',
           hover: '#0D0D52',
+        },
+        navy: {
+          DEFAULT: '#0D0D52',
+          light: '#181870',
+        },
+        accent: {
+          DEFAULT: '#4F6AFF',
+          glow: '#6B83FF',
         },
       },
       fontSize: {

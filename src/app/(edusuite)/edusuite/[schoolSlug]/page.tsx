@@ -47,16 +47,16 @@ export default async function SchoolDashboardPage({ params }: Props) {
     exams: 0,
   }
 
-  if (isPayloadEnabled()) {
+  if (isPayloadEnabled() && access) {
     const payload = await getPayloadSingleton()
     const schoolFilter = { school: { equals: school.id } }
     const [students, staff, invoices, notices, attendance, exams] = await Promise.all([
-      payload.count({ collection: 'edu-students', where: schoolFilter }),
-      payload.count({ collection: 'edu-staff', where: schoolFilter }),
-      payload.count({ collection: 'edu-invoices', where: schoolFilter }),
-      payload.count({ collection: 'edu-notices', where: schoolFilter }),
-      payload.count({ collection: 'edu-attendance', where: schoolFilter }),
-      payload.count({ collection: 'edu-exams', where: schoolFilter }),
+      payload.count({ collection: 'edu-students', where: schoolFilter, overrideAccess: true }),
+      payload.count({ collection: 'edu-staff', where: schoolFilter, overrideAccess: true }),
+      payload.count({ collection: 'edu-invoices', where: schoolFilter, overrideAccess: true }),
+      payload.count({ collection: 'edu-notices', where: schoolFilter, overrideAccess: true }),
+      payload.count({ collection: 'edu-attendance', where: schoolFilter, overrideAccess: true }),
+      payload.count({ collection: 'edu-exams', where: schoolFilter, overrideAccess: true }),
     ])
     counts = {
       students: students.totalDocs,

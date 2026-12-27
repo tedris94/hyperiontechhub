@@ -1,5 +1,5 @@
 import type { ApplicationStatus } from '@/lib/applicationRef'
-import { formatApplicationRef } from '@/lib/applicationRef'
+import { formatApplicationRef, normalizeApplicationStatus } from '@/lib/applicationRef'
 import { hasCapability, capabilitiesForRoleSlug } from '@/lib/capabilities'
 
 export type EducationEntry = {
@@ -104,7 +104,7 @@ export function toApplicationResponse(
   },
   resumeUrl: string | null,
 ) {
-  const status = (doc.status ?? 'pending') as ApplicationStatus
+  const status = normalizeApplicationStatus(doc.status)
   return {
     id: doc.id,
     applicationRef: doc.applicationRef ?? formatApplicationRef(doc.id),

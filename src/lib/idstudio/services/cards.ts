@@ -11,8 +11,9 @@ import {
 import { getJobQueue, registerJobHandler } from '@/lib/idstudio/queue'
 import { getVerifyBaseUrl, getAppUrl } from '@/lib/idstudio/config/env'
 import { isDesignDocument, type DesignDocument } from '@/lib/idstudio/schemas'
-import { STARTER_DESIGN } from '@/lib/idstudio/designs'
+import { STARTER_DESIGN, designUsesLegacyBack, ensureCompleteDesign } from '@/lib/idstudio/designs'
 import { formatCardDate, type CardBindContext } from '@/lib/idstudio/bindings'
+import { flattenCustomFields } from '@/lib/idstudio/customFields'
 import { renderCardPdf, renderSidePng } from '@/lib/idstudio/render'
 import { storeAsset, readAssetBytes } from '@/lib/idstudio/services/assets'
 
@@ -23,17 +24,18 @@ function absUrl(url: string | undefined | null): string {
   return `${base}${url.startsWith('/') ? url : `/${url}`}`
 }
 
-async function photoDataUrl(
+async function assetOrUrl(
   payload: TenantContext['payload'],
-  employee: Record<string, unknown>,
+  asset: unknown,
+  url: unknown,
   organizationId: string,
 ): Promise<string> {
-  const photoId = toId(employee.photo)
-  if (photoId) {
-    const bytes = await readAssetBytes(payload, photoId, organizationId)
+  const assetId = toId(asset)
+  if (assetId) {
+    const bytes = await readAssetBytes(payload, assetId, organizationId)
     if (bytes) return `data:${bytes.mimeType};base64,${bytes.buffer.toString('base64')}`
   }
-  return absUrl((employee.photoUrl as string) || '')
+  return absUrl((url as string) || '')
 }
 
 async function buildBindContext(
@@ -78,7 +80,11 @@ async function buildBindContext(
       department,
       email: String(employee.email || ''),
       phone: String(employee.phone || ''),
-      photoUrl: await photoDataUrl(payload, employee, organizationId),
+      address: String(employee.address || ''),
+      emergencyContact: String(employee.emergencyContact || ''),
+      photoUrl: await assetOrUrl(payload, employee.photo, employee.photoUrl, organizationId),
+      signatureUrl: await assetOrUrl(payload, employee.holderSignature, employee.holderSignatureUrl, organizationId),
+      custom: flattenCustomFields(employee.customFields),
     },
     org: {
       name: String((org as { name?: string })?.name || ''),
@@ -87,6 +93,13 @@ async function buildBindContext(
       email: String((org as { email?: string })?.email || ''),
       website: String((org as { website?: string })?.website || ''),
       logoUrl: absUrl(String((brand.logoUrl as string) || (org as { logoUrl?: string })?.logoUrl || '')),
+      authorizedSignatureUrl: await assetOrUrl(
+        payload,
+        (org as { authorizedSignature?: unknown }).authorizedSignature,
+        (org as { authorizedSignatureUrl?: string }).authorizedSignatureUrl,
+        organizationId,
+      ),
+      authorizedOfficerName: String((org as { authorizedOfficerName?: string })?.authorizedOfficerName || ''),
     },
     card: {
       number: card.cardNumber,
@@ -175,8 +188,9 @@ async function processGeneration(generationId: string, organizationId: string) {
     overrideAccess: true,
   })
   const version = versions.docs[0]
-  const design =
-    version?.design && isDesignDocument(version.design) ? version.design : STARTER_DESIGN
+  const loaded = version?.design && isDesignDocument(version.design) ? version.design : STARTER_DESIGN
+  const complete = ensureCompleteDesign(loaded)
+  const design = designUsesLegacyBack(complete) ? { ...complete, back: STARTER_DESIGN.back } : complete
 
   for (const employeeId of employeeIds) {
     try {

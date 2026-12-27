@@ -7,6 +7,7 @@ import { tenantCssVars } from '@/lib/icms/utils'
 import AdminShell from '@/components/icms/AdminShell'
 import AdminAccessDenied from '@/components/icms/AdminAccessDenied'
 import AdminCapabilityGate from '@/components/icms/AdminCapabilityGate'
+import SessionKeepAlive from '@/components/SessionKeepAlive'
 import type { IcmsRole } from '@/lib/icms/roles'
 
 export const dynamic = 'force-dynamic'
@@ -18,11 +19,23 @@ type Props = {
 
 export default async function AdminLayout({ children, params }: Props) {
   const { tenant: slug } = await params
-  const doc = await getTenantBySlug(slug)
+
+  let doc
+  try {
+    doc = await getTenantBySlug(slug)
+  } catch (err) {
+    console.error('[icms-admin] getTenantBySlug failed', err)
+    notFound()
+  }
   if (!doc) notFound()
   const tenant = mapTenantDoc(doc)
 
-  const user = await getCurrentUser()
+  let user = null
+  try {
+    user = await getCurrentUser()
+  } catch (err) {
+    console.error('[icms-admin] getCurrentUser failed', err)
+  }
 
   if (!user) {
     return (
@@ -32,7 +45,12 @@ export default async function AdminLayout({ children, params }: Props) {
     )
   }
 
-  const access = await resolveIcmsAccess(user, slug)
+  let access = null
+  try {
+    access = await resolveIcmsAccess(user, slug)
+  } catch (err) {
+    console.error('[icms-admin] resolveIcmsAccess failed', err)
+  }
   if (!access) {
     return (
       <div className="icms-root" style={tenantCssVars(tenant)}>
@@ -52,6 +70,7 @@ export default async function AdminLayout({ children, params }: Props) {
 
   return (
     <div className="icms-root" style={tenantCssVars(tenant)}>
+      <SessionKeepAlive />
       <AdminShell
         tenant={tenant}
         role={role}

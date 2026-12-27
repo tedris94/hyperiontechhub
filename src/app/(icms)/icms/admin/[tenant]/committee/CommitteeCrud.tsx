@@ -1,5 +1,6 @@
 'use client'
 
+import { useMemo, useState } from 'react'
 import CrudResourcePanel from '@/components/icms/CrudResourcePanel'
 import type { RecordFieldDef } from '@/components/icms/RecordForm'
 
@@ -38,14 +39,38 @@ export default function CommitteeCrud({
   rows: Row[]
   fields: RecordFieldDef[]
 }) {
+  const [committeeType, setCommitteeType] = useState('all')
+  const committeeField = fields.find((field) => field.name === 'committeeType')
+  const options = committeeField && committeeField.type === 'select' ? committeeField.options : []
+  const visibleRows = useMemo(
+    () => (committeeType === 'all' ? rows : rows.filter((row) => row.committeeType === committeeType)),
+    [committeeType, rows],
+  )
+
   return (
+    <div className="space-y-4">
+      <label className="block max-w-sm text-sm text-[color:var(--icms-charcoal)]">
+        Show committee
+        <select
+          className="icms-input mt-1.5"
+          value={committeeType}
+          onChange={(event) => setCommitteeType(event.target.value)}
+        >
+          <option value="all">All committees</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
     <CrudResourcePanel
       tenantSlug={tenantSlug}
       collection="icms-committee-members"
       addTitle="Add committee member"
       editTitle="Edit committee member"
       fields={fields}
-      rows={rows}
+      rows={visibleRows}
       columns={[
         { key: 'name', label: 'Name' },
         { key: 'roleTitle', label: 'Role' },
@@ -57,5 +82,6 @@ export default function CommitteeCrud({
       deleteIdPrefix="cm"
       transform={transformCommittee}
     />
+    </div>
   )
 }

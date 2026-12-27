@@ -2,7 +2,9 @@ import Link from 'next/link'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
-import type { SchoolDoc } from '@/lib/edusuite/tenant'
+import { getCurrentUser } from '@/lib/auth'
+import { isPlatformAdmin } from '@/collections/edusuite/shared'
+import { getUserMemberships, type SchoolDoc } from '@/lib/edusuite/tenant'
 
 export const metadata = {
   title: 'EduSuite | Hyperion Tech Hub',
@@ -10,17 +12,39 @@ export const metadata = {
 }
 
 export default async function EduSuiteIndexPage() {
+  const user = await getCurrentUser()
   let schools: SchoolDoc[] = []
-  if (isPayloadEnabled()) {
+
+  if (isPayloadEnabled() && user) {
     try {
       const payload = await getPayloadSingleton()
-      const result = await payload.find({
-        collection: 'schools',
-        where: { status: { equals: 'active' } },
-        limit: 50,
-        sort: 'name',
-      })
-      schools = result.docs as unknown as SchoolDoc[]
+      if (isPlatformAdmin(user)) {
+        const result = await payload.find({
+          collection: 'schools',
+          where: { status: { not_equals: 'suspended' } },
+          limit: 50,
+          sort: 'name',
+          overrideAccess: true,
+        })
+        schools = result.docs as unknown as SchoolDoc[]
+      } else {
+        const memberships = await getUserMemberships(user.id)
+        const ids = memberships
+          .map((m) => (typeof m.school === 'object' && m.school ? m.school.id : m.school))
+          .filter((id) => id != null)
+        if (ids.length) {
+          const result = await payload.find({
+            collection: 'schools',
+            where: {
+              and: [{ id: { in: ids } }, { status: { not_equals: 'suspended' } }],
+            },
+            limit: 50,
+            sort: 'name',
+            overrideAccess: true,
+          })
+          schools = result.docs as unknown as SchoolDoc[]
+        }
+      }
     } catch {
       schools = []
     }
@@ -33,14 +57,25 @@ export default async function EduSuiteIndexPage() {
         <div className="container mx-auto px-4 lg:px-8 max-w-4xl">
           <h1 className="text-4xl font-semibold text-[#1B1C1E] mb-3">Hyperion EduSuite</h1>
           <p className="text-lg text-gray-600 mb-8">
-            Choose a school workspace. Sign in required. Demo school is seeded as Hyperion Demo Academy.
+            Choose a school workspace. Bright Olivelight Schools and Haqqul Mubeen Islamic Schools live here
+            alongside other tenants.
           </p>
 
-          {schools.length === 0 ? (
+          {!user ? (
+            <div className="bg-white border border-gray-200 rounded-xl p-8">
+              <p className="text-gray-600 mb-4">Sign in to open the schools you belong to.</p>
+              <Link
+                href="/login?returnTo=/edusuite"
+                className="inline-flex bg-[#1A2BC2] text-white px-5 py-2 rounded-lg hover:bg-[#0D0D52]"
+              >
+                Sign in
+              </Link>
+            </div>
+          ) : schools.length === 0 ? (
             <div className="bg-white border border-gray-200 rounded-xl p-8">
               <p className="text-gray-600 mb-4">
-                No schools yet. Run <code className="text-sm bg-gray-100 px-1 rounded">npm run seed:edusuite</code> after
-                migrate, or create a school in Payload admin / EduSuite admin.
+                No school memberships on this account yet. A platform admin can assign you to Bright Olivelight
+                or Haqqul Mubeen, or run the EduSuite seed.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link href="/edusuite/admin" className="text-[#1A2BC2] font-medium hover:underline">
@@ -64,6 +99,7 @@ export default async function EduSuiteIndexPage() {
                     {(s.schoolType || 'private').replace(/^\w/, (c) => c.toUpperCase())}
                     {s.city ? ` · ${s.city}` : ''}
                     {s.state ? `, ${s.state}` : ''}
+                    {s.locale === 'ar' ? ' · Arabic RTL' : ''}
                   </p>
                 </Link>
               ))}

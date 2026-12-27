@@ -45,7 +45,7 @@ export default function IdStudioAppLayout({ children }: { children: React.ReactN
   const { session, loading } = useIdStudioSession()
   const currentPage =
     PATH_TO_PAGE[pathname] ||
-    (pathname.startsWith('/idstudio/app/designer') ? 'designer' : 'dashboard')
+    (pathname.startsWith('/idstudio/app/designer') ? 'designer' : pathname.startsWith('/idstudio/app/billing') ? 'billing' : 'dashboard')
 
   if (loading || !session) {
     return (

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
-import { getCurrentUser } from '@/lib/auth'
+import { authorizeAnyCapability, authorizeCapability } from '@/lib/dashboardAuth'
 import {
-  canManageCareers,
   requirementsToPayload,
+  responsibilitiesToPayload,
   slugFromJobTitle,
   toJobResponse,
 } from '@/lib/jobApi'
@@ -20,15 +20,19 @@ type JobPayload = {
   salaryRange?: string
   description?: string
   requirements?: string[]
+  responsibilities?: string[]
   postedDate?: string | null
   status?: 'active' | 'closed'
 }
 
 export async function GET(request: Request) {
-  const user = await getCurrentUser(request)
-  if (!canManageCareers(user?.role)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  // Applications managers need job options to create applications manually
+  const auth = await authorizeAnyCapability(request, [
+    'careers.manage',
+    'applications.manage',
+  ])
+  if (!auth.ok) return auth.response
+
   try {
     const payload = await getPayloadSingleton()
     const result = await payload.find({
@@ -47,10 +51,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const user = await getCurrentUser(request)
-  if (!canManageCareers(user?.role)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
+  const auth = await authorizeCapability(request, 'careers.manage')
+  if (!auth.ok) return auth.response
+
   try {
     const body = (await request.json()) as JobPayload
     const title = body.title?.trim()
@@ -83,6 +86,7 @@ export async function POST(request: Request) {
         salaryRange: body.salaryRange?.trim() || undefined,
         description,
         requirements: requirementsToPayload(body.requirements ?? []),
+        responsibilities: responsibilitiesToPayload(body.responsibilities ?? []),
         postedDate: body.postedDate || new Date().toISOString(),
         status: body.status === 'closed' ? 'closed' : 'active',
       },

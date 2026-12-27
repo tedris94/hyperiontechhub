@@ -13,6 +13,9 @@ export async function POST(request: Request) {
       email: 'email',
       phone: 'phone',
       jobTitle: 'jobtitle',
+      middleName: 'middlename',
+      address: 'address',
+      emergencyContact: 'emergencycontact',
     }
     if (contentType.includes('multipart/form-data')) {
       const form = await request.formData()

@@ -102,9 +102,11 @@ export function pageContentToPayload(form: PageContent): Record<string, unknown>
     schoolGoals: form.schoolGoals?.map((text) => ({ text })),
   }
 
-  if (form.waqfGoalAmount != null && !Number.isNaN(form.waqfGoalAmount)) {
-    data.waqfGoalAmount = form.waqfGoalAmount
-  }
+  // A cleared field must be sent as null, otherwise the old goal stays in the database.
+  data.waqfGoalAmount =
+    form.waqfGoalAmount != null && !Number.isNaN(form.waqfGoalAmount) && form.waqfGoalAmount > 0
+      ? form.waqfGoalAmount
+      : null
 
   return data
 }

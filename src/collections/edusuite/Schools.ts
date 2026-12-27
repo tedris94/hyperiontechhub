@@ -1,5 +1,5 @@
 import type { CollectionConfig } from 'payload'
-import { edusuiteAdminAccess, SCHOOL_ROLES } from './shared'
+import { edusuiteAdminAccess, isPlatformAdmin, membershipAccess, SCHOOL_ROLES } from './shared'
 
 export const Schools: CollectionConfig = {
   slug: 'schools',
@@ -104,6 +104,83 @@ export const Schools: CollectionConfig = {
     { name: 'principalAutoRemark', type: 'textarea' },
     { name: 'passMark', type: 'number', defaultValue: 40 },
     { name: 'settingsNotes', type: 'textarea' },
+    { name: 'logoUrl', type: 'text' },
+    { name: 'secondaryColor', type: 'text' },
+    { name: 'registrationPrefix', type: 'text' },
+    {
+      name: 'locale',
+      type: 'select',
+      defaultValue: 'en',
+      options: [
+        { label: 'English', value: 'en' },
+        { label: 'Arabic', value: 'ar' },
+      ],
+    },
+    {
+      name: 'textDirection',
+      type: 'select',
+      defaultValue: 'ltr',
+      options: [
+        { label: 'Left to right', value: 'ltr' },
+        { label: 'Right to left', value: 'rtl' },
+      ],
+    },
+    {
+      name: 'reportCardTemplate',
+      type: 'select',
+      defaultValue: 'generic',
+      options: [
+        { label: 'Generic EduSuite card', value: 'generic' },
+        { label: 'BOS English legacy', value: 'bos-legacy' },
+        { label: 'HMIS Arabic RTL legacy', value: 'hmis-arabic-rtl' },
+      ],
+    },
+    {
+      name: 'caScheme',
+      type: 'group',
+      fields: [
+        { name: 'term1Max', type: 'number', defaultValue: 20 },
+        { name: 'term2Max', type: 'number', defaultValue: 20 },
+        { name: 'term3Max', type: 'number', defaultValue: 20 },
+        { name: 'examMax', type: 'number', defaultValue: 40 },
+      ],
+    },
+    { name: 'blacklistEnabled', type: 'checkbox', defaultValue: false },
+    {
+      name: 'emailer',
+      type: 'group',
+      fields: [
+        { name: 'fromName', type: 'text' },
+        { name: 'fromEmail', type: 'email' },
+        { name: 'subject', type: 'text', defaultValue: 'Your term result' },
+        { name: 'bodyTemplate', type: 'textarea' },
+        { name: 'brevoApiKey', type: 'text' },
+        { name: 'useSmtp', type: 'checkbox', defaultValue: true },
+      ],
+    },
+    {
+      name: 'whatsapp',
+      type: 'group',
+      fields: [
+        { name: 'enabled', type: 'checkbox', defaultValue: false },
+        { name: 'accessToken', type: 'text' },
+        { name: 'phoneNumberId', type: 'text' },
+        { name: 'messageTemplate', type: 'textarea' },
+      ],
+    },
+    {
+      name: 'ocr',
+      type: 'group',
+      fields: [
+        { name: 'enabled', type: 'checkbox', defaultValue: false },
+        { name: 'model', type: 'text', defaultValue: 'gemini-3.5-flash-lite' },
+      ],
+    },
+    {
+      name: 'roleCapabilities',
+      type: 'json',
+      admin: { description: 'Optional per-role module overrides for this school.' },
+    },
   ],
 }
 
@@ -116,10 +193,10 @@ export const SchoolMemberships: CollectionConfig = {
     group: 'EduSuite',
   },
   access: {
-    read: edusuiteAdminAccess,
-    create: edusuiteAdminAccess,
-    update: edusuiteAdminAccess,
-    delete: edusuiteAdminAccess,
+    read: membershipAccess,
+    create: ({ req }) => isPlatformAdmin(req.user),
+    update: membershipAccess,
+    delete: ({ req }) => isPlatformAdmin(req.user),
   },
   fields: [
     { name: 'user', type: 'relationship', relationTo: 'users', required: true, index: true },
@@ -132,11 +209,6 @@ export const SchoolMemberships: CollectionConfig = {
         label: `EduSuite · ${r.replace(/_/g, ' ')}`,
         value: r,
       })),
-      filterOptions: ({ options, req }) => {
-        const actor = (req.user as { role?: string } | null)?.role
-        if (actor === 'super_admin' || actor === 'admin') return options
-        return []
-      },
       admin: {
         description: 'School-scoped EduSuite role (not a Hyperion dashboard role).',
       },

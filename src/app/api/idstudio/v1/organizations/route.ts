@@ -9,8 +9,10 @@ import {
   IdStudioAuthError,
 } from '@/lib/idstudio/tenant/context'
 import { writeAuditLog } from '@/lib/idstudio/services/audit'
+import { parseCustomFieldDefs } from '@/lib/idstudio/customFields'
 import { IDSTUDIO_ORG_COOKIE } from '@/lib/idstudio/config/env'
 import { getDeploymentMode, getPrimaryOrgId } from '@/lib/idstudio/config/env'
+import { sendWorkspaceReadyEmail } from '@/lib/idstudio/emails'
 
 export async function GET(request: Request) {
   try {
@@ -170,6 +172,13 @@ export async function POST(request: Request) {
       { payload, userId: String(user.id), organizationId: String(org.id) },
       { action: 'ORGANIZATION_CREATED', resource: 'organization', resourceId: String(org.id) },
     )
+    if (user.email) {
+      void sendWorkspaceReadyEmail({
+        to: user.email,
+        name: (user as { fullName?: string }).fullName || 'there',
+        organizationName: body.name.trim(),
+      })
+    }
     return Response.json({ organization: org }, { status: 201 })
   } catch (e) {
     return jsonError(e)
@@ -189,8 +198,10 @@ export async function PATCH(request: Request) {
       primaryColor?: string
       secondaryColor?: string
       accentColor?: string
+      customFieldDefs?: unknown
+      authorizedOfficerName?: string
     }
-    if (body.organizationId && !body.name && !body.email && !body.phone && !body.address) {
+    if (body.organizationId && !body.name && !body.email && !body.phone && !body.address && body.customFieldDefs === undefined && body.authorizedOfficerName === undefined) {
       const ctx = await requireOrganizationAccess({ request, organizationId: body.organizationId })
       const cookieStore = await cookies()
       cookieStore.set(IDSTUDIO_ORG_COOKIE, ctx.organizationId, {
@@ -215,6 +226,8 @@ export async function PATCH(request: Request) {
         ...(body.primaryColor ? { primaryColor: body.primaryColor } : {}),
         ...(body.secondaryColor ? { secondaryColor: body.secondaryColor } : {}),
         ...(body.accentColor ? { accentColor: body.accentColor } : {}),
+        ...(body.customFieldDefs !== undefined ? { customFieldDefs: parseCustomFieldDefs(body.customFieldDefs) } : {}),
+        ...(body.authorizedOfficerName !== undefined ? { authorizedOfficerName: body.authorizedOfficerName } : {}),
       },
       overrideAccess: true,
     })

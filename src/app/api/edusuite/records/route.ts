@@ -3,6 +3,8 @@ import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
 import { getCurrentUser } from '@/lib/auth'
 import { isPlatformAdmin } from '@/collections/edusuite/shared'
 import { resolveTenantAccess } from '@/lib/edusuite/tenant'
+import { requireModule, requireSchoolAccess } from '@/lib/edusuite/guard'
+import { roleCanAccessModule } from '@/lib/edusuite/nav'
 
 const ALLOWED = new Set([
   'edu-students',
@@ -29,9 +31,48 @@ const ALLOWED = new Set([
   'edu-events',
   'edu-alumni',
   'edu-learning-materials',
+  'edu-payment-blacklist',
+  'edu-delivery-logs',
   'schools',
   'school-memberships',
 ])
+
+const COLLECTION_MODULE: Record<string, string> = {
+  'edu-students': 'students',
+  'edu-classes': 'classes',
+  'edu-subjects': 'subjects',
+  'edu-groups': 'management',
+  'edu-staff': 'staff',
+  'edu-attendance': 'attendance',
+  'edu-exams': 'exams',
+  'edu-marks': 'marks',
+  'edu-results': 'results',
+  'edu-exam-results': 'results',
+  'edu-class-teachers': 'management',
+  'edu-fee-structures': 'fees',
+  'edu-invoices': 'invoices',
+  'edu-fee-waivers': 'waivers',
+  'edu-notices': 'notices',
+  'edu-library-books': 'library',
+  'edu-library-issues': 'library',
+  'edu-transport-routes': 'transport',
+  'edu-hostel-rooms': 'hostel',
+  'edu-inventory-items': 'inventory',
+  'edu-documents': 'documents',
+  'edu-events': 'events',
+  'edu-alumni': 'alumni',
+  'edu-learning-materials': 'lms',
+  'edu-payment-blacklist': 'blacklist',
+  'edu-delivery-logs': 'emailer',
+  'school-memberships': 'roles',
+}
+
+function schoolIdOf(value: unknown): string {
+  if (value && typeof value === 'object' && 'id' in value) {
+    return String((value as { id: string | number }).id)
+  }
+  return value == null ? '' : String(value)
+}
 
 export async function GET(req: NextRequest) {
   if (!isPayloadEnabled()) {
@@ -41,22 +82,51 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const collection = req.nextUrl.searchParams.get('collection') || ''
-  const schoolId = req.nextUrl.searchParams.get('schoolId')
+  let schoolId = req.nextUrl.searchParams.get('schoolId')
   const schoolSlug = req.nextUrl.searchParams.get('schoolSlug') || ''
   if (!ALLOWED.has(collection)) {
     return NextResponse.json({ error: 'Invalid collection' }, { status: 400 })
   }
 
-  if (schoolSlug && collection !== 'schools') {
-    const access = await resolveTenantAccess(user, schoolSlug)
-    if (!access) return NextResponse.json({ error: 'Forbidden for this school' }, { status: 403 })
-    if (schoolId && String(access.school.id) !== String(schoolId)) {
-      return NextResponse.json({ error: 'School mismatch' }, { status: 403 })
+  if (collection === 'schools') {
+    if (!isPlatformAdmin(user)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
-  } else if (collection === 'schools' && !isPlatformAdmin(user)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-  } else if (collection !== 'schools' && !isPlatformAdmin(user) && !schoolId) {
-    return NextResponse.json({ error: 'schoolId or schoolSlug required' }, { status: 400 })
+  } else {
+    if (!schoolSlug && !schoolId && !isPlatformAdmin(user)) {
+      return NextResponse.json({ error: 'schoolId or schoolSlug required' }, { status: 400 })
+    }
+    if (schoolSlug) {
+      const gate = await requireSchoolAccess(user, schoolSlug)
+      if (gate instanceof NextResponse) return gate
+      const moduleId = COLLECTION_MODULE[collection]
+      if (moduleId) {
+        const denied = requireModule(gate, moduleId)
+        if (denied && collection !== 'edu-classes' && collection !== 'edu-subjects') return denied
+        if (
+          denied &&
+          !roleCanAccessModule(gate.role, 'marks') &&
+          !roleCanAccessModule(gate.role, 'management')
+        ) {
+          return denied
+        }
+      }
+      if (schoolId && String(gate.school.id) !== String(schoolId)) {
+        return NextResponse.json({ error: 'School mismatch' }, { status: 403 })
+      }
+      schoolId = String(gate.school.id)
+    } else if (schoolId && !isPlatformAdmin(user)) {
+      const payload = await getPayloadSingleton()
+      const school = await payload.findByID({
+        collection: 'schools',
+        id: schoolId,
+        depth: 0,
+        overrideAccess: true,
+      })
+      const slug = String((school as { slug?: string }).slug || '')
+      const access = slug ? await resolveTenantAccess(user, slug) : null
+      if (!access) return NextResponse.json({ error: 'Forbidden for this school' }, { status: 403 })
+    }
   }
 
   const payload = await getPayloadSingleton()
@@ -68,14 +138,28 @@ export async function GET(req: NextRequest) {
   const result = await payload.find({
     collection: collection as 'edu-students',
     where,
-    limit: 100,
+    limit: 1000,
     sort: '-updatedAt',
     depth: 0,
-    overrideAccess: isPlatformAdmin(user),
+    overrideAccess: true,
     user,
   })
 
-  return NextResponse.json({ docs: result.docs })
+  const docs =
+    collection === 'schools'
+      ? result.docs.map((doc) => {
+          const safe = { ...(doc as unknown as Record<string, unknown>) }
+          const emailer = { ...((safe.emailer as Record<string, unknown>) || {}) }
+          const whatsapp = { ...((safe.whatsapp as Record<string, unknown>) || {}) }
+          delete emailer.brevoApiKey
+          delete whatsapp.accessToken
+          safe.emailer = emailer
+          safe.whatsapp = whatsapp
+          return safe
+        })
+      : result.docs
+
+  return NextResponse.json({ docs })
 }
 
 export async function POST(req: NextRequest) {
@@ -94,11 +178,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid collection' }, { status: 400 })
   }
 
-  if (schoolSlug && collection !== 'schools') {
-    const access = await resolveTenantAccess(user, schoolSlug)
-    if (!access) return NextResponse.json({ error: 'Forbidden for this school' }, { status: 403 })
-    data.school = access.school.id
-  } else if (collection !== 'schools' && !isPlatformAdmin(user)) {
+  if (collection === 'schools') {
+    if (!isPlatformAdmin(user)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  } else if (schoolSlug) {
+    const gate = await requireSchoolAccess(user, schoolSlug)
+    if (gate instanceof NextResponse) return gate
+    const moduleId = COLLECTION_MODULE[collection]
+    if (moduleId) {
+      const denied = requireModule(gate, moduleId)
+      if (denied) return denied
+    }
+    data.school = gate.school.id
+  } else if (!isPlatformAdmin(user)) {
     return NextResponse.json({ error: 'schoolSlug required' }, { status: 400 })
   }
 
@@ -107,8 +200,32 @@ export async function POST(req: NextRequest) {
     collection: collection as 'edu-students',
     data: data as never,
     user,
-    overrideAccess: isPlatformAdmin(user),
+    overrideAccess: true,
   })
+
+  if (collection === 'schools' && doc?.id && user.id) {
+    const existing = await payload.find({
+      collection: 'school-memberships',
+      where: {
+        and: [{ user: { equals: user.id } }, { school: { equals: doc.id } }],
+      },
+      limit: 1,
+      overrideAccess: true,
+    })
+    if (existing.totalDocs === 0) {
+      await payload.create({
+        collection: 'school-memberships',
+        data: {
+          user: user.id,
+          school: doc.id,
+          schoolRole: 'owner',
+          status: 'active',
+        },
+        overrideAccess: true,
+      })
+    }
+  }
+
   return NextResponse.json({ doc })
 }
 
@@ -130,18 +247,34 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
+  const payload = await getPayloadSingleton()
   if (schoolSlug) {
-    const access = await resolveTenantAccess(user, schoolSlug)
-    if (!access) return NextResponse.json({ error: 'Forbidden for this school' }, { status: 403 })
+    const gate = await requireSchoolAccess(user, schoolSlug)
+    if (gate instanceof NextResponse) return gate
+    const moduleId = COLLECTION_MODULE[collection]
+    if (moduleId) {
+      const denied = requireModule(gate, moduleId)
+      if (denied) return denied
+    }
+    const existing = await payload.findByID({
+      collection: collection as 'edu-students',
+      id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    if (collection !== 'schools' && schoolIdOf((existing as { school?: unknown }).school) !== String(gate.school.id)) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  } else if (!isPlatformAdmin(user)) {
+    return NextResponse.json({ error: 'schoolSlug required' }, { status: 400 })
   }
 
-  const payload = await getPayloadSingleton()
   const doc = await payload.update({
     collection: collection as 'edu-students',
     id,
     data: data as never,
     user,
-    overrideAccess: isPlatformAdmin(user),
+    overrideAccess: true,
   })
   return NextResponse.json({ doc })
 }
@@ -161,21 +294,23 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
   }
 
+  const payload = await getPayloadSingleton()
   if (schoolSlug) {
-    const access = await resolveTenantAccess(user, schoolSlug)
-    if (!access) return NextResponse.json({ error: 'Forbidden for this school' }, { status: 403 })
-
-    const payload = await getPayloadSingleton()
+    const gate = await requireSchoolAccess(user, schoolSlug)
+    if (gate instanceof NextResponse) return gate
+    const moduleId = COLLECTION_MODULE[collection]
+    if (moduleId) {
+      const denied = requireModule(gate, moduleId)
+      if (denied) return denied
+    }
     const existing = await payload.findByID({
       collection: collection as 'edu-students',
       id,
       depth: 0,
-      user,
-      overrideAccess: isPlatformAdmin(user),
+      overrideAccess: true,
     })
     if (existing && collection !== 'schools') {
-      const sid = (existing as { school?: unknown }).school
-      if (sid != null && String(sid) !== String(access.school.id)) {
+      if (schoolIdOf((existing as { school?: unknown }).school) !== String(gate.school.id)) {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
       }
     }
@@ -183,7 +318,7 @@ export async function DELETE(req: NextRequest) {
       collection: collection as 'edu-students',
       id,
       user,
-      overrideAccess: isPlatformAdmin(user),
+      overrideAccess: true,
     })
     return NextResponse.json({ ok: true })
   }
@@ -192,7 +327,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'schoolSlug required' }, { status: 400 })
   }
 
-  const payload = await getPayloadSingleton()
   await payload.delete({
     collection: collection as 'edu-students',
     id,

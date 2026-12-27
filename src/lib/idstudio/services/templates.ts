@@ -2,7 +2,7 @@ import type { TenantContext } from '@/lib/idstudio/tenant/context'
 import { IdStudioAuthError } from '@/lib/idstudio/tenant/context'
 import { writeAuditLog, findOrgOwnedById, toId, asRelId } from '@/lib/idstudio/services/audit'
 import { isDesignDocument, type DesignDocument } from '@/lib/idstudio/schemas'
-import { STARTER_DESIGN } from '@/lib/idstudio/designs'
+import { STARTER_DESIGN, designUsesLegacyBack, ensureCompleteDesign } from '@/lib/idstudio/designs'
 import { notDeletedWhere } from '@/lib/idstudio/query'
 
 const DEFAULT_DESIGN: DesignDocument = STARTER_DESIGN
@@ -156,7 +156,12 @@ export async function getTemplateWithVersion(ctx: TenantContext, templateId: str
     limit: 1,
     overrideAccess: true,
   })
-  return { template: tmpl, version: versions.docs[0] || null }
+  const version = versions.docs[0] || null
+  if (version?.design) {
+    const complete = ensureCompleteDesign(version.design as never)
+    version.design = designUsesLegacyBack(complete) ? { ...complete, back: STARTER_DESIGN.back } : complete
+  }
+  return { template: tmpl, version }
 }
 
 export async function updateBrandKit(ctx: TenantContext, data: Record<string, unknown>) {

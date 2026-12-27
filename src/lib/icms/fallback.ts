@@ -10,10 +10,10 @@ export const ANAS_TENANT: TenantConfig = {
   motto: 'WORSHIP. KNOWLEDGE. SERVICE.',
   address: 'AMSSCO Platinum City, Galadimawa, Abuja',
   phones: ['+234 901 890 9640'],
-  email: 'info@anasbnmalik.org',
+  email: 'info@anasbnmalikic.org',
   logo: '/tenants/anas-bn-malik/logo.png',
   colors: { ...DEFAULT_TENANT_COLORS },
-  domainLabel: 'anas-bn-malik.hyperiontechhub.com',
+  domainLabel: 'anasbnmalikic.org',
   uiVariant: 'classic',
   homeSectionOrder: ['hero', 'prayer', 'events', 'articles', 'waqf', 'findUs'],
   navigation: ANAS_ICMS_NAVIGATION,
@@ -28,11 +28,11 @@ export const ANAS_TENANT: TenantConfig = {
     locationLabel: 'Abuja, FCT',
   },
   bank: {
-    bankName: 'Guaranty Trust Bank',
-    accountName: 'Anas Bin Malik Islamic Centre',
-    accountNumber: '0123456789',
+    bankName: 'JAIZ Bank',
+    accountName: 'ANAS BIN MALIK ISLAMIC CENTRE',
+    accountNumber: '0000372945',
     transferNote:
-      'Use your full name and donation purpose (e.g. Zakah / Sadaqah / Waqf) as the transfer narration.',
+      'Use the Centre account for Zakah, Sadaqah and other gifts. Waqf contributions go to the separate Waqf Fund account shown on the Donate page. Please use your name and the purpose as the transfer narration.',
   },
   paystackEnabled: false,
 }

@@ -31,7 +31,8 @@ export const Applications: CollectionConfig = {
       options: [
         { label: 'Pending', value: 'pending' },
         { label: 'Shortlisted', value: 'shortlisted' },
-        { label: 'Approved', value: 'approved' },
+        { label: 'Interview', value: 'interview' },
+        { label: 'Offer', value: 'offer' },
         { label: 'Rejected', value: 'rejected' },
       ],
     },

@@ -46,7 +46,7 @@ export async function signUserToken(user: SignableUser): Promise<{ token: string
     user: user as never,
   })
 
-  const tokenExpiration = collection.config.auth?.tokenExpiration || 7200
+  const tokenExpiration = collection.config.auth?.tokenExpiration || 30 * 60
   return jwtSign({
     fieldsToSign,
     secret: payload.secret,

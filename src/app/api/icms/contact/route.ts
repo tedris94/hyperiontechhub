@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
 import { getTenantBySlug } from '@/lib/icms/tenants'
+import { sendMail } from '@/lib/mail'
+import { renderEmail, salutation, tenantBrand } from '@/lib/email/layout'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -54,6 +56,59 @@ export async function POST(req: NextRequest) {
       },
       overrideAccess: true,
     })
+
+    // Branded transactional emails — never block the form on SMTP problems.
+    try {
+      const brand = tenantBrand({ name: tenant.name, email: tenant.email, slug: tenant.slug })
+      const rows: Array<[string, string]> = [
+        ['Name', name],
+        ['Email', email],
+      ]
+      if (phone) rows.push(['Phone', phone])
+      if (subject) rows.push(['Subject', subject])
+      if (tenant.email) {
+        const notify = renderEmail({
+          brand,
+          preheader: `${name} sent a message via the website.`,
+          title: 'New message from the website',
+          blocks: [
+            { type: 'details', rows },
+            { type: 'callout', tone: 'info', text: message },
+          ],
+          footerNote: 'Internal notification. Reply to answer the sender directly.',
+        })
+        await sendMail({
+          to: tenant.email,
+          replyTo: email,
+          subject: `New website message${subject ? `: ${subject}` : ` from ${name}`}`,
+          text: notify.text,
+          html: notify.html,
+        })
+      }
+      const ack = renderEmail({
+        brand,
+        preheader: 'We received your message and will respond soon.',
+        title: 'We received your message',
+        greeting: salutation(name.split(/\s+/)[0]),
+        blocks: [
+          {
+            type: 'p',
+            text: `Jazakumullahu khayran for contacting ${brand.name}. A member of our team will get back to you in shaa Allah.`,
+          },
+          { type: 'details', rows: [['Your message', message]] },
+        ],
+        footerNote: 'You received this email because you submitted our contact form.',
+      })
+      await sendMail({
+        to: email,
+        replyTo: tenant.email || undefined,
+        subject: `We received your message — ${brand.name}`,
+        text: ack.text,
+        html: ack.html,
+      })
+    } catch (mailErr) {
+      console.error('[icms/contact] email failed', mailErr)
+    }
 
     return NextResponse.json({ ok: true, stored: true })
   } catch (e) {

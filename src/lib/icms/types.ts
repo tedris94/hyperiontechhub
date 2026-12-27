@@ -116,6 +116,14 @@ export type CommitteeType =
   | 'outreach'
   | 'finance'
   | 'other'
+  | 'board'
+  | 'management'
+  | 'dawah'
+  | 'women-dawah'
+  | 'ramadan'
+  | 'zakah'
+  | 'islamiya'
+  | 'waqf-trustees'
 
 export type CommitteeMemberStatus = 'active' | 'inactive' | 'past'
 

@@ -2,8 +2,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
+import { getGovernanceRoster } from '@/lib/icms/content'
 import { ANAS_MANAGEMENT } from '@/lib/icms/anas-governance'
 import PageHero from '@/components/icms/PageHero'
+import CommitteeRoster from '@/components/icms/CommitteeRoster'
 
 type Props = { params: Promise<{ tenant: string }> }
 
@@ -15,6 +17,7 @@ export default async function ManagementCommitteePage({ params }: Props) {
   const tenant = mapTenantDoc(doc)
   const base = await getPublicBaseFromHeaders(tenant.slug)
   const content = ANAS_MANAGEMENT
+  const members = await getGovernanceRoster(doc.id, 'management', ANAS_MANAGEMENT.members)
 
   return (
     <>
@@ -74,16 +77,22 @@ export default async function ManagementCommitteePage({ params }: Props) {
           <p className="mt-5 max-w-3xl text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
             {content.compositionIntro}
           </p>
-          <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {content.compositionRoles.map((role) => (
-              <li
-                key={role}
-                className="border border-[color:var(--icms-gold)]/30 bg-[color:var(--icms-ivory)]/50 px-4 py-3 text-sm font-medium text-[color:var(--icms-forest)]"
-              >
-                {role}
-              </li>
-            ))}
-          </ul>
+          {members.length ? (
+            <div className="mt-10">
+              <CommitteeRoster people={members} />
+            </div>
+          ) : (
+            <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {content.compositionRoles.map((role) => (
+                <li
+                  key={role}
+                  className="border border-[color:var(--icms-gold)]/30 bg-[color:var(--icms-ivory)]/50 px-4 py-3 text-sm font-medium text-[color:var(--icms-forest)]"
+                >
+                  {role}
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-10 max-w-3xl text-sm leading-relaxed text-[color:var(--icms-warm-gray)] md:text-base">
             {content.closing}
           </p>

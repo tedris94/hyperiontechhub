@@ -10,6 +10,31 @@ function hrefJoin(base: string, path: string) {
   return `${base}/${path}`
 }
 
+function CreditLine({ className = '' }: { className?: string }) {
+  return (
+    <p className={className}>
+      Design &amp; developed by —{' '}
+      <a
+        href="https://www.hyperiontechhub.com/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-white/70 hover:text-white"
+      >
+        Hyperion Tech Hub
+      </a>
+      {' · '}
+      <a
+        href="https://github.com/tedris94"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-white/70 hover:text-white"
+      >
+        Idris
+      </a>
+    </p>
+  )
+}
+
 export default function IcmsFooter({
   tenant,
   basePath,
@@ -55,9 +80,18 @@ export default function IcmsFooter({
               </Link>
             ))}
           </div>
-          <p className="mt-10 text-xs text-white/50">
-            © {year} {tenant.name}. All rights reserved.
-          </p>
+          <div className="mt-10 flex flex-col items-center gap-2 text-xs text-white/50">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <Link href={hrefJoin(base, 'terms')} className="hover:text-white">
+                Terms of Service
+              </Link>
+              <Link href={hrefJoin(base, 'privacy')} className="hover:text-white">
+                Privacy
+              </Link>
+              <span>© {year} {tenant.name}. All rights reserved.</span>
+            </div>
+            <CreditLine />
+          </div>
         </div>
       </footer>
     )
@@ -127,11 +161,22 @@ export default function IcmsFooter({
         </div>
 
         <div className="icms-hairline mt-10 opacity-40" />
-        <div className="mt-6 flex flex-col gap-2 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {year} {tenant.name}. All rights reserved.
-          </p>
-          <p className="text-white/40">{tenant.domainLabel}</p>
+        <div className="mt-6 flex flex-col gap-3 text-xs text-white/55">
+          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+            <p>
+              © {year} {tenant.name}. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <Link href={hrefJoin(base, 'terms')} className="hover:text-white">
+                Terms of Service
+              </Link>
+              <Link href={hrefJoin(base, 'privacy')} className="hover:text-white">
+                Privacy
+              </Link>
+              <span className="text-white/40">{tenant.domainLabel}</span>
+            </div>
+          </div>
+          <CreditLine className="md:text-right" />
         </div>
       </div>
     </footer>

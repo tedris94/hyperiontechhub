@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentUser } from '@/lib/auth'
 import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
-import { resolveTenantAccess } from '@/lib/edusuite/tenant'
+import { requireModule, requireSchoolAccess } from '@/lib/edusuite/guard'
 
 /** Export results as CSV */
 export async function GET(req: NextRequest) {
@@ -11,16 +11,18 @@ export async function GET(req: NextRequest) {
 
   const schoolSlug = req.nextUrl.searchParams.get('schoolSlug') || ''
   const type = req.nextUrl.searchParams.get('type') || 'results'
-  const access = await resolveTenantAccess(user, schoolSlug)
-  if (!access) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const gate = await requireSchoolAccess(user, schoolSlug)
+  if (gate instanceof NextResponse) return gate
+  const denied = requireModule(gate, 'import')
+  if (denied) return denied
 
   const payload = await getPayloadSingleton()
 
   if (type === 'students') {
     const found = await payload.find({
       collection: 'edu-students',
-      where: { school: { equals: access.school.id } },
-      limit: 500,
+      where: { school: { equals: gate.school.id } },
+      limit: 2000,
       overrideAccess: true,
     })
     const header = 'Name,Roll_No,Regi_No,Class,Year,Group,GuardianName,GuardianPhone'
@@ -50,8 +52,8 @@ export async function GET(req: NextRequest) {
 
   const found = await payload.find({
     collection: 'edu-results',
-    where: { school: { equals: access.school.id } },
-    limit: 500,
+    where: { school: { equals: gate.school.id } },
+    limit: 2000,
     overrideAccess: true,
   })
   const header = 'Name,Roll_No,Class,Exam,Year,Average,GPA,Result,Published'

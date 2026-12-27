@@ -1,249 +1,455 @@
 'use client'
 
-import { useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import type { IdStudioSession } from './useIdStudioSession';
-import { idstudioFetch } from '@/lib/idstudio/client';
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import {
+  BarChart3,
+  Bell,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  CircleHelp,
+  CreditCard,
+  LayoutDashboard,
+  Layers,
+  LogOut,
+  Menu,
+  Palette,
+  PenTool,
+  Plus,
+  Search,
+  Settings,
+  Users,
+  Wallet,
+  X,
+} from 'lucide-react'
+import type { IdStudioSession } from './useIdStudioSession'
+import { idstudioFetch } from '@/lib/idstudio/client'
+import { IdStudioMark } from '@/components/idstudio/IdStudioLogo'
 
-type Page = 'dashboard' | 'employees' | 'designer' | 'templates' | 'brandkit' | 'generated' | 'settings' | 'reports' | 'billing';
+type Page = 'dashboard' | 'employees' | 'designer' | 'templates' | 'brandkit' | 'generated' | 'settings' | 'reports' | 'billing'
 
 interface LayoutProps {
-  currentPage: Page;
-  onNavigate: (page: Page) => void;
-  children: React.ReactNode;
-  session: IdStudioSession;
+  currentPage: Page
+  onNavigate: (page: Page) => void
+  children: React.ReactNode
+  session: IdStudioSession
 }
 
-const NAV_ITEMS: { id: Page; label: string; icon: string }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
-  { id: 'employees', label: 'Employees', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
-  { id: 'designer', label: 'ID Card Designer', icon: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2h-2' },
-  { id: 'templates', label: 'Templates', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
-  { id: 'brandkit', label: 'Brand Kit', icon: 'M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01' },
-  { id: 'generated', label: 'Generated Cards', icon: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2' },
-  { id: 'reports', label: 'Reports', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
-  { id: 'billing', label: 'Billing', icon: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z' },
-  { id: 'settings', label: 'Settings', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z' },
-];
+const NAV_ITEMS: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'employees', label: 'Employees', icon: Users },
+  { id: 'designer', label: 'ID Card Designer', icon: PenTool },
+  { id: 'templates', label: 'Templates', icon: Layers },
+  { id: 'brandkit', label: 'Brand Kit', icon: Palette },
+  { id: 'generated', label: 'Generated Cards', icon: CreditCard },
+  { id: 'reports', label: 'Reports', icon: BarChart3 },
+  { id: 'billing', label: 'Billing', icon: Wallet },
+  { id: 'settings', label: 'Settings', icon: Settings },
+]
+
+const MOBILE_TABS: { id: Page; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: 'dashboard', label: 'Home', icon: LayoutDashboard },
+  { id: 'employees', label: 'People', icon: Users },
+  { id: 'designer', label: 'Design', icon: PenTool },
+  { id: 'generated', label: 'Cards', icon: CreditCard },
+]
 
 export default function Layout({ currentPage, onNavigate, children, session }: LayoutProps) {
-  const router = useRouter();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const [orgSwitcherOpen, setOrgSwitcherOpen] = useState(false);
+  const router = useRouter()
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [orgSwitcherOpen, setOrgSwitcherOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<Array<{ id: string | number; displayName: string; employeeNumber: string }>>([])
+  const [searching, setSearching] = useState(false)
+  const searchRef = useRef<HTMLDivElement>(null)
+  const profileRef = useRef<HTMLDivElement>(null)
+
   const orgs = useMemo(() => session.memberships.map((m) => {
-    const org = typeof m.organization === 'object' ? m.organization : { id: m.organization, name: 'Organization' };
-    return { id: String(org.id), name: org.name, role: m.role };
-  }), [session.memberships]);
-  const currentOrg = session.organization;
-  const currentOrgId = session.organizationId || '';
-  const initials = (currentOrg?.name || 'OR').slice(0, 2).toUpperCase();
-  const displayName = session.user.fullName || session.user.email;
+    const org = typeof m.organization === 'object' ? m.organization : { id: m.organization, name: 'Organization' }
+    return { id: String(org.id), name: org.name, role: m.role }
+  }), [session.memberships])
+  const currentOrg = session.organization
+  const currentOrgId = session.organizationId || ''
+  const initials = (currentOrg?.name || 'OR').slice(0, 2).toUpperCase()
+  const displayName = session.user.fullName || session.user.email
+  const pageLabel = NAV_ITEMS.find((n) => n.id === currentPage)?.label ?? 'Dashboard'
+
+  const go = (page: Page) => {
+    setMobileNavOpen(false)
+    setProfileOpen(false)
+    setOrgSwitcherOpen(false)
+    onNavigate(page)
+  }
 
   const switchOrg = async (organizationId: string) => {
     await idstudioFetch('/api/idstudio/v1/organizations', {
       method: 'PATCH',
       body: JSON.stringify({ organizationId }),
-    });
-    setOrgSwitcherOpen(false);
-    window.location.reload();
-  };
+    })
+    setOrgSwitcherOpen(false)
+    window.location.reload()
+  }
 
   const logout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-    router.push('/idstudio/login');
-  };
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
+    router.push('/idstudio/login')
+  }
 
-  return (
-    <div className="flex h-screen overflow-hidden bg-[#F8F9FC]">
-      {/* Sidebar */}
-      <aside
-        className={`flex flex-col shrink-0 transition-all duration-300 bg-[#0D0D52] border-r border-white/10 ${
-          sidebarCollapsed ? 'w-16' : 'w-60'
-        }`}
-      >
-        {/* Logo area */}
-        <div className="flex items-center gap-3 px-4 py-5 border-b border-white/10 min-h-[64px]">
-          <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center">
-            <svg className="w-4.5 h-4.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1z" clipRule="evenodd" />
-            </svg>
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false)
+        setProfileOpen(false)
+        setOrgSwitcherOpen(false)
+        setSearchOpen(false)
+      }
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    const onClick = (event: MouseEvent) => {
+      const target = event.target as Node
+      if (searchRef.current && !searchRef.current.contains(target)) setSearchOpen(false)
+      if (profileRef.current && !profileRef.current.contains(target)) setProfileOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('mousedown', onClick)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('mousedown', onClick)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!searchOpen) return
+    const q = searchQuery.trim()
+    if (!q) {
+      setSearchResults([])
+      return
+    }
+    const handle = window.setTimeout(() => {
+      setSearching(true)
+      idstudioFetch<{ docs: Array<{ id: string | number; displayName: string; employeeNumber: string }> }>(
+        `/api/idstudio/v1/employees?limit=8&q=${encodeURIComponent(q)}`,
+      )
+        .then((res) => setSearchResults(res.docs || []))
+        .catch(() => setSearchResults([]))
+        .finally(() => setSearching(false))
+    }, 200)
+    return () => window.clearTimeout(handle)
+  }, [searchOpen, searchQuery])
+
+  const sidebar = (
+    <aside
+      className={`flex h-full flex-col bg-[#0D0D52] text-white ${
+        sidebarCollapsed ? 'lg:w-[76px]' : 'lg:w-64'
+      } w-72`}
+    >
+      <div className="flex h-16 items-center gap-3 border-b border-white/10 px-4">
+        <IdStudioMark size={36} className="shrink-0" />
+        {(!sidebarCollapsed || mobileNavOpen) && (
+          <div className="min-w-0">
+            <div className="font-display truncate text-sm font-bold leading-none">Hyperion ID</div>
+            <div className="mt-1 font-mono text-[10px] text-white/45">Studio</div>
           </div>
-          {!sidebarCollapsed && (
-            <div className="min-w-0">
-              <div className="font-display font-bold text-white text-sm leading-none truncate">Hyperion ID</div>
-              <div className="text-[10px] text-white/40 font-mono mt-0.5">Studio</div>
-            </div>
-          )}
-          <button
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="ml-auto text-white/40 hover:text-white/80 p-1 rounded"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={sidebarCollapsed ? 'M9 5l7 7-7 7' : 'M15 19l-7-7 7-7'} />
-            </svg>
-          </button>
-        </div>
+        )}
+        <button
+          type="button"
+          onClick={() => setSidebarCollapsed((v) => !v)}
+          className="ml-auto hidden rounded-lg p-1.5 text-white/50 hover:bg-white/10 hover:text-white lg:inline-flex"
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        >
+          {sidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          className="ml-auto rounded-lg p-1.5 text-white/70 hover:bg-white/10 lg:hidden"
+          aria-label="Close menu"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
 
-        {/* Nav */}
-        <nav className="flex-1 px-2 py-4 space-y-0.5 overflow-y-auto">
-          {NAV_ITEMS.map(item => (
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon
+          const active = currentPage === item.id
+          return (
             <button
               key={item.id}
-              onClick={() => onNavigate(item.id)}
-              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all ${
-                currentPage === item.id
-                  ? 'bg-[#1A2BC2] text-white'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
-              } ${sidebarCollapsed ? 'justify-center' : ''}`}
+              type="button"
+              onClick={() => go(item.id)}
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                active ? 'bg-[#1A2BC2] text-white shadow-lg shadow-[#1A2BC2]/30' : 'text-white/65 hover:bg-white/10 hover:text-white'
+              } ${sidebarCollapsed && !mobileNavOpen ? 'lg:justify-center lg:px-0' : ''}`}
               title={sidebarCollapsed ? item.label : undefined}
             >
-              <svg className="w-4.5 h-4.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                {item.icon.split('M').filter(Boolean).map((d, i) => (
-                  <path key={i} strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d={`M${d}`} />
-                ))}
-              </svg>
-              {!sidebarCollapsed && (
-                <span className="text-sm font-medium truncate">{item.label}</span>
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} />
+              {(!sidebarCollapsed || mobileNavOpen) && (
+                <span className="truncate text-sm font-medium">{item.label}</span>
               )}
             </button>
-          ))}
-        </nav>
+          )
+        })}
+      </nav>
 
-        {/* Org switcher */}
-        <div className={`border-t border-white/10 ${sidebarCollapsed ? 'px-2 py-3' : 'px-3 py-4'} relative`}>
-          {sidebarCollapsed ? (
-            <button
-              onClick={() => setOrgSwitcherOpen(!orgSwitcherOpen)}
-              className="w-full flex items-center justify-center"
-              title="Switch organization"
-            >
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center text-white text-[10px] font-bold">
-                {initials}
-              </div>
-            </button>
-          ) : (
-            <button
-              onClick={() => setOrgSwitcherOpen(!orgSwitcherOpen)}
-              className="w-full flex items-center gap-2 px-2 py-2 rounded-lg bg-white/5 cursor-pointer hover:bg-white/10"
-            >
-              <div className="w-6 h-6 rounded bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center text-white text-[9px] font-bold shrink-0">
-                {initials}
-              </div>
+      <div className="relative border-t border-white/10 p-3">
+        <button
+          type="button"
+          onClick={() => setOrgSwitcherOpen((v) => !v)}
+          className={`flex w-full items-center gap-2 rounded-xl bg-white/5 px-2.5 py-2 text-left hover:bg-white/10 ${
+            sidebarCollapsed && !mobileNavOpen ? 'lg:justify-center lg:px-0' : ''
+          }`}
+        >
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] text-[10px] font-bold">
+            {initials}
+          </div>
+          {(!sidebarCollapsed || mobileNavOpen) && (
+            <>
               <div className="min-w-0 flex-1">
-                <div className="text-white text-xs font-medium truncate">{currentOrg?.name || 'Organization'}</div>
-                <div className="text-white/40 text-[10px]">{session.membershipRole || 'Member'}</div>
+                <div className="truncate text-xs font-medium">{currentOrg?.name || 'Organization'}</div>
+                <div className="text-[10px] text-white/40">{session.membershipRole || 'Member'}</div>
               </div>
-              <svg className="w-3.5 h-3.5 text-white/40 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
-              </svg>
-            </button>
+              <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-white/40" />
+            </>
           )}
+        </button>
 
-          {orgSwitcherOpen && (
-            <div className={`absolute bottom-full ${sidebarCollapsed ? 'left-14' : 'left-3 right-3'} mb-2 bg-[#1A1A4E] border border-white/15 rounded-2xl overflow-hidden shadow-2xl z-50`}>
-              <div className="px-3 pt-3 pb-2">
-                <div className="text-[10px] text-white/30 font-semibold uppercase tracking-wider mb-2">Your Organizations</div>
-                {orgs.map(org => (
+        {orgSwitcherOpen && (
+          <div className="absolute bottom-full left-3 right-3 z-50 mb-2 overflow-hidden rounded-2xl border border-white/10 bg-[#16165C] shadow-2xl">
+            <div className="px-3 pb-2 pt-3">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/35">Organizations</div>
+              {orgs.map((org) => (
+                <button
+                  key={org.id}
+                  type="button"
+                  onClick={() => void switchOrg(org.id)}
+                  className="mb-0.5 flex w-full items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-white/10"
+                >
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] text-[9px] font-bold">
+                    {org.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className={`truncate text-xs font-medium ${org.id === currentOrgId ? 'text-white' : 'text-white/65'}`}>{org.name}</div>
+                    <div className="text-[9px] text-white/30">{org.role}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div className="border-t border-white/10 px-3 py-2">
+              <button
+                type="button"
+                onClick={() => router.push('/idstudio/onboarding')}
+                className="flex w-full items-center gap-2 rounded-xl px-2 py-1.5 text-xs text-white/60 hover:bg-white/10 hover:text-white"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Create organization
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </aside>
+  )
+
+  return (
+    <div className="flex h-[100dvh] overflow-hidden bg-[#F4F6FB]">
+      <div className="hidden lg:block">{sidebar}</div>
+
+      {mobileNavOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-[#0D0D52]/55 backdrop-blur-sm"
+            aria-label="Close menu overlay"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="relative h-full w-72 shadow-2xl">{sidebar}</div>
+        </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="relative z-40 flex h-16 shrink-0 items-center gap-3 border-b border-[#E2E6F0] bg-white/90 px-4 backdrop-blur md:px-6">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#3A3C42] hover:bg-[#F4F6FB] lg:hidden"
+            onClick={() => setMobileNavOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display truncate text-base font-semibold leading-none text-[#1B1C1E] md:text-lg">{pageLabel}</h1>
+            <p className="mt-1 truncate text-xs text-[#9CA3B0]">{currentOrg?.name || 'Workspace'}</p>
+          </div>
+
+          <div ref={searchRef} className="relative hidden md:block">
+            <label className="flex w-64 items-center gap-2 rounded-xl border border-[#E2E6F0] bg-[#F8F9FC] px-3 py-2 lg:w-72">
+              <Search className="h-4 w-4 text-[#9CA3B0]" />
+              <input
+                className="w-full bg-transparent text-sm text-[#1B1C1E] outline-none placeholder:text-[#9CA3B0]"
+                placeholder="Search employees…"
+                value={searchQuery}
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value)
+                  setSearchOpen(true)
+                }}
+              />
+              <kbd className="rounded bg-[#E2E6F0] px-1.5 py-0.5 font-mono text-[10px] text-[#9CA3B0]">⌘K</kbd>
+            </label>
+            {searchOpen ? (
+              <div className="absolute right-0 top-[calc(100%+8px)] w-80 overflow-hidden rounded-2xl border border-[#E2E6F0] bg-white shadow-xl">
+                <div className="px-3 py-2 text-[11px] font-medium uppercase tracking-wide text-[#9CA3B0]">Employees</div>
+                {searching ? <p className="px-3 pb-3 text-sm text-[#9CA3B0]">Searching…</p> : null}
+                {!searching && searchQuery.trim() && searchResults.length === 0 ? (
+                  <p className="px-3 pb-3 text-sm text-[#9CA3B0]">No matches.</p>
+                ) : null}
+                {searchResults.map((emp) => (
                   <button
-                    key={org.id}
-                    onClick={() => void switchOrg(org.id)}
-                    className="w-full flex items-center gap-2.5 px-2 py-2 rounded-xl hover:bg-white/10 mb-0.5"
+                    key={String(emp.id)}
+                    type="button"
+                    className="flex w-full items-center justify-between px-3 py-2.5 text-left hover:bg-[#F8F9FC]"
+                    onClick={() => {
+                      setSearchOpen(false)
+                      setSearchQuery('')
+                      go('employees')
+                    }}
                   >
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1A2BC2] to-[#4F6AFF] flex items-center justify-center text-white text-[9px] font-bold shrink-0">
-                      {org.name.slice(0, 2).toUpperCase()}
-                    </div>
-                    <div className="min-w-0 flex-1 text-left">
-                      <div className={`text-xs font-medium truncate ${org.id === currentOrgId ? 'text-white' : 'text-white/60'}`}>{org.name}</div>
-                      <div className="text-[9px] text-white/30">{org.role}</div>
-                    </div>
-                    {org.id === currentOrgId && (
-                      <svg className="w-3.5 h-3.5 text-[#4F6AFF] shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd"/></svg>
-                    )}
+                    <span className="text-sm text-[#1B1C1E]">{emp.displayName}</span>
+                    <span className="font-mono text-xs text-[#9CA3B0]">{emp.employeeNumber}</span>
                   </button>
                 ))}
-              </div>
-              <div className="border-t border-white/10 px-3 py-2">
-                <button onClick={() => router.push('/idstudio/onboarding')} className="w-full flex items-center gap-2 px-2 py-1.5 rounded-xl text-white/50 hover:text-white hover:bg-white/10 text-xs">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4"/></svg>
-                  Create organization
+                <button
+                  type="button"
+                  className="w-full border-t border-[#F1F3F9] px-3 py-2.5 text-left text-sm text-[#1A2BC2] hover:bg-[#F8F9FC]"
+                  onClick={() => {
+                    setSearchOpen(false)
+                    go('employees')
+                  }}
+                >
+                  Open employee directory
                 </button>
               </div>
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* Main area */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        {/* Top bar */}
-        <header className="flex items-center gap-4 px-6 py-0 h-16 bg-white border-b border-[#E2E6F0] shrink-0">
-          {/* Breadcrumb/title */}
-          <div className="flex-1 min-w-0">
-            <h1 className="font-display font-semibold text-[#1B1C1E] text-lg leading-none">
-              {NAV_ITEMS.find(n => n.id === currentPage)?.label ?? 'Dashboard'}
-            </h1>
-            <p className="text-xs text-[#9CA3B0] mt-0.5">{currentOrg?.name || 'Workspace'}</p>
+            ) : null}
           </div>
 
-          {/* Search */}
-          <div className="hidden md:flex items-center gap-2 bg-[#F8F9FC] border border-[#E2E6F0] rounded-xl px-3 py-2 w-64">
-            <svg className="w-4 h-4 text-[#9CA3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input className="bg-transparent text-sm text-[#1B1C1E] placeholder-[#9CA3B0] outline-none w-full" placeholder="Search employees, cards..." />
-            <kbd className="text-[10px] text-[#9CA3B0] bg-[#E2E6F0] px-1.5 py-0.5 rounded font-mono">⌘K</kbd>
-          </div>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#6B7080] hover:bg-[#F4F6FB] md:hidden"
+            onClick={() => {
+              setSearchOpen(true)
+              go('employees')
+            }}
+            aria-label="Search employees"
+          >
+            <Search className="h-5 w-5" />
+          </button>
 
-          {/* Actions */}
-          <div className="flex items-center gap-2">
-            <button className="relative w-9 h-9 flex items-center justify-center rounded-xl hover:bg-[#F8F9FC] text-[#6B7080]" onClick={() => setNotifOpen(!notifOpen)}>
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              <span className="absolute top-2 right-2 w-2 h-2 bg-[#EF4444] rounded-full pulse-dot"></span>
-            </button>
+          <button
+            type="button"
+            className="hidden h-10 w-10 items-center justify-center rounded-xl text-[#6B7080] hover:bg-[#F4F6FB] sm:inline-flex"
+            aria-label="Notifications"
+          >
+            <Bell className="h-5 w-5" />
+          </button>
 
-            <button className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-[#F8F9FC] text-[#6B7080]">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
+          <button
+            type="button"
+            className="hidden h-10 w-10 items-center justify-center rounded-xl text-[#6B7080] hover:bg-[#F4F6FB] md:inline-flex"
+            onClick={() => router.push('/idstudio/verify')}
+            aria-label="Verify a card"
+          >
+            <CircleHelp className="h-5 w-5" />
+          </button>
 
+          <div ref={profileRef} className="relative">
             <button
-              onClick={() => setProfileOpen(!profileOpen)}
-              className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl hover:bg-[#F8F9FC] border border-transparent hover:border-[#E2E6F0]"
+              type="button"
+              onClick={() => setProfileOpen((v) => !v)}
+              className="flex items-center gap-2 rounded-xl py-1.5 pl-1.5 pr-2 hover:bg-[#F4F6FB]"
             >
-              <div className="w-7 h-7 rounded-lg bg-[#1A2BC2] text-white text-[10px] font-bold flex items-center justify-center">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1A2BC2] text-[10px] font-bold text-white">
                 {displayName.slice(0, 2).toUpperCase()}
               </div>
-              <div className="hidden lg:block text-left">
-                <div className="text-xs font-semibold text-[#1B1C1E] leading-none">{displayName}</div>
-                <div className="text-[10px] text-[#9CA3B0] mt-0.5">{session.membershipRole || 'Member'}</div>
+              <div className="hidden text-left lg:block">
+                <div className="text-xs font-semibold leading-none text-[#1B1C1E]">{displayName}</div>
+                <div className="mt-1 text-[10px] text-[#9CA3B0]">{session.membershipRole || 'Member'}</div>
               </div>
-              <svg className="w-3 h-3 text-[#9CA3B0]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
             </button>
+            {profileOpen ? (
+              <div className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-44 rounded-2xl border border-[#E2E6F0] bg-white p-1.5 shadow-xl">
+                <button
+                  type="button"
+                  onClick={() => go('settings')}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-[#F8F9FC]"
+                >
+                  <Settings className="h-4 w-4 text-[#6B7080]" />
+                  Settings
+                </button>
+                {session.isPlatformAdmin ? (
+                  <button
+                    type="button"
+                    onClick={() => router.push('/idstudio/admin')}
+                    className="w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-[#F8F9FC]"
+                  >
+                    Platform admin
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => void logout()}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign out
+                </button>
+              </div>
+            ) : null}
           </div>
         </header>
 
-        {profileOpen ? (
-          <div className="absolute right-6 top-16 z-50 bg-white border border-[#E2E6F0] rounded-xl shadow-lg p-2 min-w-40">
-            <button onClick={() => { setProfileOpen(false); onNavigate('settings'); }} className="w-full text-left px-3 py-2 text-xs hover:bg-[#F8F9FC] rounded-lg">Settings</button>
-            {session.isPlatformAdmin ? (
-              <button onClick={() => router.push('/idstudio/admin')} className="w-full text-left px-3 py-2 text-xs hover:bg-[#F8F9FC] rounded-lg">Platform admin</button>
-            ) : null}
-            <button onClick={() => void logout()} className="w-full text-left px-3 py-2 text-xs text-red-600 hover:bg-red-50 rounded-lg">Sign out</button>
-          </div>
-        ) : null}
-
-        {/* Page content */}
-        <main className="flex-1 overflow-auto">
+        <main className="min-h-0 flex-1 overflow-auto pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           {children}
         </main>
       </div>
+
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-[#E2E6F0] bg-white/95 px-2 pb-[env(safe-area-inset-bottom)] pt-1 backdrop-blur lg:hidden">
+        <div className="grid grid-cols-5">
+          {MOBILE_TABS.map((item) => {
+            const Icon = item.icon
+            const active = currentPage === item.id
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => go(item.id)}
+                className={`flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium ${
+                  active ? 'text-[#1A2BC2]' : 'text-[#6B7080]'
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${active ? 'text-[#1A2BC2]' : 'text-[#6B7080]'}`} />
+                {item.label}
+              </button>
+            )
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen(true)}
+            className="flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-medium text-[#6B7080]"
+          >
+            <Menu className="h-5 w-5" />
+            More
+          </button>
+        </div>
+      </nav>
     </div>
-  );
+  )
 }

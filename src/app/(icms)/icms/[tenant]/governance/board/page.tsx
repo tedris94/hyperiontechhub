@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTenantBySlug, mapTenantDoc } from '@/lib/icms/tenants'
 import { getPublicBaseFromHeaders } from '@/lib/icms/public-base-server'
+import { getGovernanceRoster } from '@/lib/icms/content'
 import { ANAS_BOARD } from '@/lib/icms/anas-governance'
 import PageHero from '@/components/icms/PageHero'
 import CommitteeRoster from '@/components/icms/CommitteeRoster'
@@ -16,6 +17,7 @@ export default async function BoardOfTrusteesPage({ params }: Props) {
   const tenant = mapTenantDoc(doc)
   const base = await getPublicBaseFromHeaders(tenant.slug)
   const content = ANAS_BOARD
+  const members = await getGovernanceRoster(doc.id, 'board', ANAS_BOARD.members)
 
   return (
     <>
@@ -57,7 +59,7 @@ export default async function BoardOfTrusteesPage({ params }: Props) {
             Board of Trustees
           </h2>
           <div className="mt-10">
-            <CommitteeRoster people={content.members} />
+            <CommitteeRoster people={members} />
           </div>
         </div>
       </section>

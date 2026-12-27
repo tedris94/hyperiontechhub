@@ -1,5 +1,7 @@
 # ICMS domains & UI variants
 
+For a **client-owned single-tenant deploy** (site at `/`, hidden CMS), see [ICMS-STANDALONE.md](./ICMS-STANDALONE.md) and [`deploy/icms-standalone/`](../../../deploy/icms-standalone/).
+
 ## URL modes
 
 | Mode | Example | Notes |

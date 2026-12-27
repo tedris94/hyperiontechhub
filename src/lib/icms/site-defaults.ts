@@ -129,10 +129,11 @@ export const DEFAULT_PAGES: Record<string, PageContent> = {
   },
   zakah: {
     pageKey: 'zakah',
-    heroTitle: 'Zakah',
-    heroSubtitle: 'Fulfil your obligation with care, clarity, and compassion.',
-    introHeading: 'Purify your wealth, support eligible families',
-    introBody: 'The Centre receives Zakah and distributes it to eligible recipients according to Shari’ah guidance and local need.',
+    heroTitle: 'Zakah Sub-Committee',
+    heroSubtitle: 'Collection and disbursement of Zakah in accordance with the Shariah.',
+    introHeading: 'Overseeing Zakah at the Centre',
+    introBody:
+      'The Zakah Sub-Committee oversees collection and disbursement of Zakah, and reports its activities to the Management Committee.',
     ctaPrimaryLabel: 'Give Zakah',
   },
   ramadan: {
@@ -197,6 +198,76 @@ export const DEFAULT_PAGES: Record<string, PageContent> = {
     ],
     findUsEyebrow: 'Location',
     mapCtaLabel: 'Open in Google Maps →',
+  },
+  terms: {
+    pageKey: 'terms',
+    heroTitle: 'Terms of Service',
+    heroSubtitle:
+      'These terms govern use of this website and related digital services of Anas Bin Malik Islamic Centre.',
+    introHeading: 'Agreement to these terms',
+    introBody:
+      'By accessing or using this website, you agree to these Terms of Service. If you do not agree, please do not use the site.',
+    blocks: [
+      {
+        title: '1. Purpose of the website',
+        body: 'This website provides public information about the Centre’s worship schedule, programmes, articles, donations, Waqf initiatives, and contact channels. Content is published for community benefit and may be updated without notice.',
+      },
+      {
+        title: '2. Acceptable use',
+        body: 'You agree not to misuse the site — including attempting to disrupt services, scrape personal data, submit abusive or false contact/donation information, or use the site for unlawful purposes.',
+      },
+      {
+        title: '3. Donations and payments',
+        body: 'Online and bank-transfer donations are voluntary. Where payment providers (such as Paystack) are used, their terms also apply. The Centre is not responsible for bank or processor outages outside its control. Tax or zakah rulings remain your responsibility; seek qualified guidance where needed.',
+      },
+      {
+        title: '4. Intellectual property',
+        body: 'Centre name, logo, branding, and original site content remain the property of Anas Bin Malik Islamic Centre unless otherwise stated. You may share links for personal, non-commercial use with attribution.',
+      },
+      {
+        title: '5. Limitation of liability',
+        body: 'Information is provided in good faith. The Centre is not liable for losses arising from reliance on site content, third-party links, or temporary unavailability, except where required by applicable law.',
+      },
+      {
+        title: '6. Changes',
+        body: 'We may revise these terms from time to time. Continued use of the site after changes constitutes acceptance of the updated terms.',
+      },
+    ],
+  },
+  privacy: {
+    pageKey: 'privacy',
+    heroTitle: 'Privacy Policy',
+    heroSubtitle:
+      'How Anas Bin Malik Islamic Centre handles personal information submitted through this website.',
+    introHeading: 'Our commitment',
+    introBody:
+      'We respect your privacy. This policy explains what we collect, why we collect it, and how we protect it when you use our website or contact channels.',
+    blocks: [
+      {
+        title: '1. Information we collect',
+        body: 'We may collect information you voluntarily provide — such as name, email, phone number, message content, and donation details — when you use contact forms, donation flows, or related services. Technical logs (IP address, browser type, pages visited) may be collected for security and performance.',
+      },
+      {
+        title: '2. How we use information',
+        body: 'We use your information to respond to enquiries, process donations, improve the website, send operational notices you request, and meet legal or financial record-keeping duties. We do not sell your personal data.',
+      },
+      {
+        title: '3. Sharing',
+        body: 'We may share data with trusted processors that help us operate the site (for example hosting, email, or payment providers), only as needed to provide the service. We may also disclose information if required by law.',
+      },
+      {
+        title: '4. Retention and security',
+        body: 'We retain information only as long as needed for the purposes above or as required by law. We apply reasonable administrative and technical safeguards; no method of transmission is fully secure.',
+      },
+      {
+        title: '5. Your choices',
+        body: 'You may request access, correction, or deletion of personal data we hold about you, subject to legal retention requirements. Contact us using the email published on this site.',
+      },
+      {
+        title: '6. Updates',
+        body: 'We may update this Privacy Policy periodically. The version on this page is the current statement of our practices.',
+      },
+    ],
   },
 }
 

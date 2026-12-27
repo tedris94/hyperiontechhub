@@ -13,12 +13,16 @@ export default function EduSuiteShell({
   schoolName,
   schoolRole,
   isAdmin,
+  textDirection,
+  roleCapabilities,
   children,
 }: {
   schoolSlug: string
   schoolName: string
   schoolRole?: SchoolRole | null
   isAdmin?: boolean
+  textDirection?: 'ltr' | 'rtl'
+  roleCapabilities?: Record<string, string[]> | null
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -28,7 +32,7 @@ export default function EduSuiteShell({
 
   const nav = MODULE_NAV.filter((item) => {
     if (isAdmin || !schoolRole) return true
-    return roleCanAccessModule(schoolRole, item.id)
+    return roleCanAccessModule(schoolRole, item.id, roleCapabilities)
   })
 
   useEffect(() => {
@@ -103,7 +107,7 @@ export default function EduSuiteShell({
 
   return (
     <RequireAuth message="Sign in to access Hyperion EduSuite.">
-      <div className="relative flex min-h-screen bg-gray-50">
+      <div className="relative flex min-h-screen bg-gray-50" dir={textDirection || 'ltr'}>
         {navOpen ? (
           <button
             type="button"

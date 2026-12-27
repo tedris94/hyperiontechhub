@@ -14,12 +14,20 @@ const FIELDS = [
     label: 'Committee',
     type: 'select' as const,
     options: [
+      { label: 'Board of Trustees', value: 'board' },
+      { label: 'Management Committee', value: 'management' },
+      { label: 'Da’awah Sub-Committee', value: 'dawah' },
+      { label: 'Women in Da’awa', value: 'women-dawah' },
+      { label: 'Ramadan Sub-Committee', value: 'ramadan' },
+      { label: 'Zakah Sub-Committee', value: 'zakah' },
+      { label: 'Islamiya Governing Board', value: 'islamiya' },
+      { label: 'Finance Sub-Committee', value: 'finance' },
+      { label: 'Waqf Trustees', value: 'waqf-trustees' },
       { label: 'Shurah', value: 'shurah' },
       { label: 'HR', value: 'hr' },
       { label: 'Waqf & Projects', value: 'waqf' },
       { label: 'Education', value: 'education' },
       { label: 'Outreach', value: 'outreach' },
-      { label: 'Finance', value: 'finance' },
       { label: 'Other', value: 'other' },
     ],
   },
@@ -55,7 +63,7 @@ const FIELDS = [
     name: 'showOnPublic',
     label: 'Show on public Shurah page',
     type: 'checkbox' as const,
-    hint: 'Only active members with this checked appear publicly.',
+    hint: 'Active members with this checked appear on the matching public page.',
   },
 ]
 
@@ -88,10 +96,12 @@ export default async function AdminCommitteePage({ params }: Props) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="icms-display text-3xl text-[color:var(--icms-forest)]">
-            Shurah &amp; Committees
+            {tenant.slug === 'anas-bn-malik' ? 'Governance rosters' : 'Shurah & Committees'}
           </h1>
           <p className="mt-1 text-sm text-[color:var(--icms-warm-gray)]">
-            Manage Shurah, HR, and standing committee members — terms, contacts, and public roster.
+            {tenant.slug === 'anas-bn-malik'
+              ? 'Add, edit, or remove people on the Board, Management Committee, and each sub-committee. Saved changes appear on the public pages.'
+              : 'Manage Shurah, HR, and standing committee members — terms, contacts, and public roster.'}
           </p>
         </div>
         <Link

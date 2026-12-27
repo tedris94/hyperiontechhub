@@ -15,6 +15,12 @@ import { TeamMembers } from './collections/TeamMembers'
 import { PortfolioItems } from './collections/PortfolioItems'
 import { Jobs } from './collections/Jobs'
 import { Applications } from './collections/Applications'
+import { Employees } from './collections/Employees'
+import { LeaveRequests } from './collections/LeaveRequests'
+import { AttendanceRecords } from './collections/AttendanceRecords'
+import { PerformanceReviews } from './collections/PerformanceReviews'
+import { PayrollRuns } from './collections/PayrollRuns'
+import { Payslips } from './collections/Payslips'
 import { ContactSubmissions } from './collections/ContactSubmissions'
 import { Consultations } from './collections/Consultations'
 import { DashboardRoles } from './collections/DashboardRoles'
@@ -101,43 +107,99 @@ const productionLike = process.env.NODE_ENV === 'production' || onVercel
 
 /**
  * Product-scoped schema push for shared Postgres.
- * Set by scripts/pushIdstudioSchema.ts — never for normal app boot.
+ * Without this, `db:push:*` diffs the full config and can drop another vertical's tables.
+ * Set by scripts/push{Idstudio,Icms,Edusuite}Schema.ts — never for normal app boot.
  */
-const pushScope = process.env.PAYLOAD_PUSH_SCOPE as 'idstudio' | undefined
+const pushScope = process.env.PAYLOAD_PUSH_SCOPE as
+  | 'idstudio'
+  | 'icms'
+  | 'edusuite'
+  | undefined
 
 const sharedPushCollections = [withAudit(Users), withAudit(Media)]
+
+const hubCollections = [
+  withAudit(Pages),
+  withAudit(Services),
+  withAudit(TeamMembers),
+  withAudit(PortfolioItems),
+  withAudit(Jobs),
+  withAudit(Applications),
+  withAudit(Employees),
+  withAudit(LeaveRequests),
+  withAudit(AttendanceRecords),
+  withAudit(PerformanceReviews),
+  withAudit(PayrollRuns),
+  withAudit(Payslips),
+  withAudit(ContactSubmissions),
+  withAudit(Consultations),
+  withAudit(DashboardRoles),
+  AnalyticsEvents,
+  AuditLogs,
+  withAudit(CourseCategories),
+  withAudit(Courses),
+  withAudit(CourseSections),
+  withAudit(Lessons),
+  withAudit(Quizzes),
+  withAudit(Enrollments),
+  withAudit(LessonProgress),
+  withAudit(QuizAttempts),
+  withAudit(Reviews),
+  withAudit(Certificates),
+  withAudit(Orders),
+]
 
 const scopedCollections =
   pushScope === 'idstudio'
     ? [...sharedPushCollections, ...idstudioCollections]
-    : [
-        ...sharedPushCollections,
-        withAudit(Pages),
-        withAudit(Services),
-        withAudit(TeamMembers),
-        withAudit(PortfolioItems),
-        withAudit(Jobs),
-        withAudit(Applications),
-        withAudit(ContactSubmissions),
-        withAudit(Consultations),
-        withAudit(DashboardRoles),
-        AnalyticsEvents,
-        AuditLogs,
-        withAudit(CourseCategories),
-        withAudit(Courses),
-        withAudit(CourseSections),
-        withAudit(Lessons),
-        withAudit(Quizzes),
-        withAudit(Enrollments),
-        withAudit(LessonProgress),
-        withAudit(QuizAttempts),
-        withAudit(Reviews),
-        withAudit(Certificates),
-        withAudit(Orders),
-        ...edusuiteCollections,
-        ...icmsCollections,
-        ...idstudioCollections,
-      ]
+    : pushScope === 'icms'
+      ? // Users required (admin.user). tablesFilter below is icms_* only so
+        // Drizzle does not prompt to create/rename existing users enums.
+        [...sharedPushCollections, ...icmsCollections]
+      : pushScope === 'edusuite'
+        ? [...sharedPushCollections, ...edusuiteCollections]
+        : [
+            ...sharedPushCollections,
+            ...hubCollections,
+            ...edusuiteCollections,
+            ...icmsCollections,
+            ...idstudioCollections,
+          ]
+
+const hubGlobals = [
+  withGlobalAudit(SiteSettings),
+  withGlobalAudit(HomePage),
+  withGlobalAudit(Header),
+  withGlobalAudit(Footer),
+  withGlobalAudit(GetStartedPage),
+  withGlobalAudit(CareersPage),
+  withGlobalAudit(ConsultationPage),
+]
+
+/** Drizzle allowlist so push does not introspect / drop other verticals' tables. */
+const scopedTablesFilter =
+  pushScope === 'idstudio'
+    ? ['idstudio_*', 'users', 'users_*', 'media', 'media_*', 'payload_*']
+    : pushScope === 'icms'
+      ? ['icms_*']
+      : pushScope === 'edusuite'
+        ? [
+            'schools',
+            'schools_*',
+            'school_memberships',
+            'school_memberships_*',
+            'edu_*',
+            'edu_payment_blacklist',
+            'edu_payment_blacklist_*',
+            'edu_delivery_logs',
+            'edu_delivery_logs_*',
+            'users',
+            'users_*',
+            'media',
+            'media_*',
+            'payload_*',
+          ]
+        : undefined
 
 export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || 'CHANGE_ME_DEV_ONLY',
@@ -153,19 +215,11 @@ export default buildConfig({
     },
   },
   collections: scopedCollections,
-  globals: pushScope
-    ? []
-    : [
-        withGlobalAudit(SiteSettings),
-        withGlobalAudit(HomePage),
-        withGlobalAudit(Header),
-        withGlobalAudit(Footer),
-        withGlobalAudit(GetStartedPage),
-        withGlobalAudit(CareersPage),
-        withGlobalAudit(ConsultationPage),
-      ],
+  // Omit hub globals during product push so SiteSettings/etc. are not part of the diff.
+  globals: pushScope ? [] : hubGlobals,
   editor: lexicalEditor({}),
   typescript: {
+    // Avoid rewriting payload-types.ts with a partial collection set during product push.
     outputFile: pushScope
       ? path.resolve(dirname, `.payload-types.${pushScope}.tmp.ts`)
       : path.resolve(dirname, 'payload-types.ts'),
@@ -186,14 +240,14 @@ export default buildConfig({
         : {}),
     },
     migrationDir: path.resolve(dirname, 'migrations'),
-    prodMigrations: migrations,
-    ...(pushScope === 'idstudio'
-      ? { tablesFilter: ['idstudio_*', 'users', 'users_*', 'media', 'media_*', 'payload_*'] }
-      : {}),
-    // Never auto-push against shared production databases. Run migrations explicitly
-    // with `npm run migrate` before deploying schema changes.
+    // pushIcmsSchema sets this so connect can create ICMS tables before ALTER migrations exist.
+    prodMigrations:
+      process.env.PAYLOAD_SKIP_PROD_MIGRATIONS === '1' ? undefined : migrations,
+    ...(scopedTablesFilter ? { tablesFilter: scopedTablesFilter } : {}),
+    // Never auto-push against shared production databases. Explicit
+    // PAYLOAD_DB_PUSH=1 (db:push:*) is the only production opt-in.
     push:
-      !productionLike && process.env.PAYLOAD_DB_PUSH === '1'
+      process.env.PAYLOAD_DB_PUSH === '1'
         ? true
         : process.env.PAYLOAD_DB_PUSH === '0'
           ? false
