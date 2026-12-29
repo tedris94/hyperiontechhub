@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentUser, isAdminRole } from '@/lib/auth'
 import { getPayloadSingleton } from '@/lib/payload'
 import { mediaIdForPayload, toPortfolioAdminResponse } from '@/lib/portfolioAdminApi'
+import { syncPortfolioFromFallback } from '@/lib/portfolioSync'
 import fallbackCases from '@/content/portfolio-cases.json'
 
 export const dynamic = 'force-dynamic'
@@ -68,6 +69,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   try {
+    await syncPortfolioFromFallback()
     const payload = await getPayloadSingleton()
     const result = await payload.find({
       collection: 'portfolio-items',
@@ -99,43 +101,8 @@ export async function POST(request: Request) {
     const payload = await getPayloadSingleton()
 
     if (body.seedFromFallback) {
-      const existing = await payload.find({
-        collection: 'portfolio-items',
-        limit: 200,
-        depth: 0,
-        overrideAccess: true,
-      })
-      const existingSlugs = new Set(existing.docs.map((d) => String((d as { slug?: string }).slug || '')))
-      const created = []
-      for (const c of fallbackCases) {
-        if (existingSlugs.has(c.slug)) continue
-        const doc = await payload.create({
-          collection: 'portfolio-items',
-          data: {
-            title: c.title,
-            slug: c.slug,
-            client: c.client,
-            industry: (c.industry === 'schools' || c.industry === 'mosques' || c.industry === 'smes' || c.industry === 'other'
-              ? c.industry
-              : 'other') as 'schools' | 'mosques' | 'smes' | 'other',
-            category: c.category,
-            summary: c.summary,
-            challenge: c.challenge,
-            solution: c.solution,
-            results: c.results.map((item) => ({ item })),
-            technologies: c.technologies.map((name) => ({ name })),
-            projectUrl: c.projectUrl,
-            logoPath: c.logo,
-            previewImagePath: c.previewImage,
-            brandColors: (c.brandColors || []).map((color) => ({ color })),
-            featured: c.featured,
-            sortOrder: c.sortOrder,
-          },
-          overrideAccess: true,
-        })
-        created.push(doc.id)
-      }
-      return NextResponse.json({ seeded: created.length }, { status: 201 })
+      const { created, updated } = await syncPortfolioFromFallback()
+      return NextResponse.json({ seeded: created, updated }, { status: 201 })
     }
 
     const title = body.title?.trim()

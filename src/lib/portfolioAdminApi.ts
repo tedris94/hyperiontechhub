@@ -1,4 +1,6 @@
 import { resolveMediaFromDoc } from '@/lib/mediaUrl'
+import { resolvePortfolioProjectUrl } from '@/lib/portfolio'
+import fallbackCases from '@/content/portfolio-cases.json'
 
 export function mediaIdForPayload(
   id: number | string | null | undefined,
@@ -53,7 +55,11 @@ export function toPortfolioAdminResponse(doc: Record<string, unknown>) {
     solution: String(doc.solution || ''),
     results,
     technologies,
-    projectUrl: String(doc.projectUrl || ''),
+    projectUrl: resolvePortfolioProjectUrl(
+      String(doc.slug || ''),
+      String(doc.projectUrl || ''),
+      fallbackCases.find((c) => c.slug === String(doc.slug || ''))?.projectUrl,
+    ),
     logoPath: String(doc.logoPath || ''),
     previewImagePath: String(doc.previewImagePath || ''),
     brandColors,

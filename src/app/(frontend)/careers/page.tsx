@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Briefcase, MapPin, Clock, DollarSign, CheckCircle, Upload, ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { Briefcase, MapPin, Clock, DollarSign, CheckCircle, Upload, ArrowRight, Download } from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BackToTop from '@/components/BackToTop';
@@ -80,6 +81,22 @@ export default function CareersPage() {
             <p className="text-xl text-gray-600 leading-relaxed">
                 {careers.hero.description}
             </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/cv"
+                className="inline-flex items-center gap-2 bg-[#1A2BC2] hover:bg-[#0D0D52] text-white px-5 py-2.5 rounded-lg font-semibold"
+              >
+                View founder CV
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="/api/cv/download"
+                className="inline-flex items-center gap-2 border border-[#1A2BC2] text-[#1A2BC2] hover:bg-[#1A2BC2]/5 px-5 py-2.5 rounded-lg font-semibold"
+              >
+                <Download className="w-4 h-4" />
+                Download CV
+              </a>
+            </div>
           </div>
         </div>
       </section>

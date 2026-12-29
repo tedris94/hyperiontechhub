@@ -25,8 +25,18 @@ export default function SessionKeepAlive() {
         })
         if (cancelled) return
         if (res.status === 401) {
-          const returnTo = `${window.location.pathname}${window.location.search}`
-          window.location.href = `/login?returnTo=${encodeURIComponent(returnTo)}&message=${encodeURIComponent('Your session expired. Please sign in again.')}`
+          // Retry once: a click can race the previous keep-alive write.
+          await new Promise((resolve) => window.setTimeout(resolve, 400))
+          if (cancelled) return
+          const retry = await fetch('/api/auth/session', {
+            method: 'POST',
+            credentials: 'include',
+          })
+          if (cancelled) return
+          if (retry.status === 401) {
+            const returnTo = `${window.location.pathname}${window.location.search}`
+            window.location.href = `/login?returnTo=${encodeURIComponent(returnTo)}&message=${encodeURIComponent('Your session expired. Please sign in again.')}`
+          }
         }
       } catch {
         // Network blips are ignored; the next activity or interval will retry.

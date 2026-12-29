@@ -466,7 +466,8 @@
         { "label": "Schools", "href": "/industries/schools" },
         { "label": "Mosques", "href": "/industries/mosques" },
         { "label": "SMEs", "href": "/industries/smes" },
-        { "label": "Careers", "href": "/careers" }
+        { "label": "Careers", "href": "/careers" },
+        { "label": "CV", "href": "/cv" }
       ],
       "services": [
         { "label": "EduSuite", "href": "/products/edusuite" },

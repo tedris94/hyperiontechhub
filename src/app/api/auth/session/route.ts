@@ -23,9 +23,9 @@ function clearSession(res: NextResponse) {
  * Sliding session renewal for dashboard activity.
  * Returns 401 when idle JWT is gone or the absolute 8-hour cap has been reached.
  */
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser()
+    const user = await getCurrentUser(request)
     if (!user) {
       return clearSession(NextResponse.json({ error: 'Session expired' }, { status: 401 }))
     }
@@ -37,7 +37,7 @@ export async function POST() {
 
     if (!Number.isFinite(started) || started <= 0) {
       // Older sessions without the started cookie: start the absolute clock now.
-      const signed = await signUserToken(user as never)
+      const signed = await signUserToken(user as never, (user as { _sid?: string | null })._sid)
       const res = NextResponse.json({
         ok: true,
         idleSeconds: SESSION_IDLE_SECONDS,
@@ -58,7 +58,7 @@ export async function POST() {
       )
     }
 
-    const signed = await signUserToken(user as never)
+    const signed = await signUserToken(user as never, (user as { _sid?: string | null })._sid)
     const remainingAbsolute = Math.max(60, SESSION_ABSOLUTE_SECONDS - (now - started))
     const res = NextResponse.json({
       ok: true,

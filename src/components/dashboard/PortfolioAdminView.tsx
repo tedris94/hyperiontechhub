@@ -137,7 +137,9 @@ export function PortfolioAdminView() {
       })
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Seed failed')
-      setMessage(`Seeded ${data.seeded} case(s) from site defaults.`)
+      setMessage(
+        `Synced portfolio defaults: ${data.seeded || 0} added, ${data.updated || 0} live URL(s) updated.`,
+      )
       await load()
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Seed failed')

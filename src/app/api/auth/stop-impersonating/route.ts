@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createPayloadRequest, getFieldsToSign, jwtSign } from 'payload'
+import { createPayloadRequest } from 'payload'
 import config from '@payload-config'
 import { getCurrentUser } from '@/lib/auth'
-import { getPayloadSingleton, isPayloadEnabled } from '@/lib/payload'
+import { isPayloadEnabled } from '@/lib/payload'
 import { PAYLOAD_TOKEN_COOKIE } from '@/constants/payload'
 import {
   IMPERSONATOR_COOKIE,
   authCookieOptions,
   clearAuthCookieOptions,
   readCookie,
+  signUserToken,
 } from '@/lib/impersonation'
 import { recordStandaloneAudit } from '@/lib/audit'
 
@@ -80,23 +81,12 @@ export async function POST(req: NextRequest) {
   let restoreToken = impersonatorToken
   let maxAge = 30 * 60
   try {
-    const payload = await getPayloadSingleton()
-    const collection = payload.collections.users
-    if (collection?.config) {
-      const fieldsToSign = getFieldsToSign({
-        collectionConfig: collection.config,
-        email: String((impersonator as { email?: string }).email || ''),
-        user: impersonator as never,
-      })
-      const tokenExpiration = collection.config.auth?.tokenExpiration || 30 * 60
-      const signed = await jwtSign({
-        fieldsToSign,
-        secret: payload.secret,
-        tokenExpiration,
-      })
-      restoreToken = signed.token
-      maxAge = Math.max(60, signed.exp - Math.floor(Date.now() / 1000))
-    }
+    const signed = await signUserToken(
+      impersonator as never,
+      (impersonator as { _sid?: string | null })._sid,
+    )
+    restoreToken = signed.token
+    maxAge = Math.max(60, signed.exp - Math.floor(Date.now() / 1000))
   } catch {
     // keep original impersonator token
   }

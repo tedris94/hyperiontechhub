@@ -27,6 +27,25 @@ export type PortfolioCase = {
 
 type FallbackCase = (typeof fallbackCases)[number]
 
+function isStaleAnasHubUrl(url: string): boolean {
+  return /\/icms\/anas-bn-malik\/?$/i.test(url.trim())
+}
+
+/** Prefer a stored CMS URL, but fill blanks and replace the old Anas hub path. */
+export function resolvePortfolioProjectUrl(
+  slug: string,
+  cmsUrl?: string | null,
+  fallbackUrl?: string | null,
+): string {
+  const cms = String(cmsUrl || '').trim()
+  const fallback = String(fallbackUrl || '').trim()
+  if (!cms) return fallback
+  if (slug === 'anas-bn-malik-islamic-center' && isStaleAnasHubUrl(cms)) {
+    return fallback || 'https://anasbnmalikic.org/'
+  }
+  return cms
+}
+
 function fromFallback(c: FallbackCase): PortfolioCase {
   const fallbackWithExtras = c as typeof c & { previewFit?: string; logoSecondary?: string }
 
@@ -95,7 +114,7 @@ function mapDoc(doc: Record<string, unknown>): PortfolioCase {
     solution: String(doc.solution || fallback?.solution || ''),
     results: results.length ? results : [...(fallback?.results || [])],
     technologies: technologies.length ? technologies : [...(fallback?.technologies || [])],
-    projectUrl: String(doc.projectUrl || fallback?.projectUrl || ''),
+    projectUrl: resolvePortfolioProjectUrl(slug, String(doc.projectUrl || ''), fallback?.projectUrl),
     // Prefer JSON/static brand assets so portfolio logos stay in sync with content files
     previewImage: fallback?.previewImage || previewUpload || previewPath || '',
     previewFit: fallback && 'previewFit' in fallback && fallback.previewFit === 'contain' ? 'contain' : 'cover',
