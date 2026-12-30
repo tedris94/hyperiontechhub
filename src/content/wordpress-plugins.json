@@ -1,0 +1,162 @@
+{
+  "page": {
+    "title": "WordPress and plugins",
+    "badge": "Proprietary school plugins",
+    "tagline": "Lifetime-licensed Educare and School Management Pro, rebuilt as Hyperion school plugins and still running on live WordPress portals.",
+    "intro": "Hyperion Tech Hub purchased the lifetime Educare and School Management Pro licenses, then modified, updated, extended, and restructured both products for real school operations. The plugin suite below is the WordPress stack we still host, train on, and support for named schools.",
+    "ownership": [
+      "Lifetime Educare license purchased by Hyperion Tech Hub. Educare is now a proprietary school-management product, with original FixBD credit retained.",
+      "Lifetime School Management Pro license purchased by Hyperion Tech Hub. The product is now Hyperion EduSuite / School Management Pro, with original Weblizar credit retained.",
+      "Add-ons for report cards, imports, results email, roles, and branded login were built and maintained by Hyperion Tech Hub for live school portals."
+    ]
+  },
+  "liveSites": [
+    {
+      "name": "Bright Olivelight Schools",
+      "href": "https://bos.hyperiontechhub.com/",
+      "note": "School Management Pro and Educare results portal"
+    },
+    {
+      "name": "Haqqul Mubeen Islamic Schools",
+      "href": "https://hmis.hyperiontechhub.com/",
+      "note": "Educare results and school website"
+    },
+    {
+      "name": "Model Islamic Education Foundation",
+      "href": "https://modelislamicedufoundation.com/",
+      "note": "Branded school portal and Educare workflows"
+    }
+  ],
+  "plugins": [
+    {
+      "slug": "educare",
+      "name": "Educare",
+      "role": "Core school and results system",
+      "summary": "Proprietary Educare for students, teachers, marks, results, fees, and portal access, with extensive custom work since the lifetime license purchase.",
+      "features": [
+        "Student, teacher, class, exam, year, and result management",
+        "Mark sheets, publishing, bulk editing, and previous-term backfill",
+        "Results Filler with OCR-assisted score capture",
+        "Fees, receipts, Paystack/Flutterwave flow, and payment-default blacklist",
+        "Absent-mark handling, mark-max validation, and forced password change"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare",
+      "featured": true
+    },
+    {
+      "slug": "school-management-pro",
+      "name": "School Management Pro",
+      "role": "Hyperion EduSuite on WordPress",
+      "summary": "Proprietary School Management Pro, vastly modified and reconstructed after the lifetime license purchase, covering admissions, academics, fees, inventory, and Educare migration.",
+      "features": [
+        "Admissions, students, staff, classes, attendance, exams, results, and fees",
+        "Inventory for stores, purchase orders, stock, assets, and store sales",
+        "Leave workflows, hostel beds, transport stops, and fee reminder emails",
+        "Educare migration into School Management Pro tables",
+        "Hyperion EduSuite admin dashboard for live school operations"
+      ],
+      "previewImage": "/assets/portfolio/plugin-school-management-pro.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/school-management-pro",
+      "featured": true
+    },
+    {
+      "slug": "educare-custom-template",
+      "name": "Educare Custom Template",
+      "role": "Report cards",
+      "summary": "Professional report-card templates with calculated totals, grades, remarks, signatures, print/PDF layout, and Arabic/RTL variants.",
+      "features": [
+        "Term auto-fill and calculated averages",
+        "Signature upload and print/PDF layout",
+        "Arabic and RTL report-card variants"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-custom-template.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-custom-template",
+      "featured": true
+    },
+    {
+      "slug": "educare-results-emailer",
+      "name": "Educare Results Emailer",
+      "role": "Results delivery",
+      "summary": "Sends published results to parents by email and WhatsApp, with PDF attachments, bulk class sending, and delivery tooling.",
+      "features": [
+        "Email and WhatsApp result delivery",
+        "PDF attachments and bulk class sending",
+        "Templates and delivery tracking"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-results-emailer.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-results-emailer",
+      "featured": true
+    },
+    {
+      "slug": "educare-import-system",
+      "name": "Educare Import System",
+      "role": "Spreadsheet import",
+      "summary": "Excel import and export for Educare students, teachers, and results, including demo templates for school office workflows.",
+      "features": [
+        "Student, teacher, and results spreadsheets",
+        "Template generation for .xlsx and .xls files",
+        "Office-friendly import checks"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-import-system.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-import-system",
+      "featured": false
+    },
+    {
+      "slug": "educare-modern-template",
+      "name": "Educare Modern Template",
+      "role": "Results presentation",
+      "summary": "Alternate modern front-end presentation for Educare profiles and published results.",
+      "features": [
+        "Modern student profile layout",
+        "Alternate results presentation",
+        "Works alongside the core Educare portal"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-modern-template.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-modern-template",
+      "featured": false
+    },
+    {
+      "slug": "educare-results-emailer-mpdf-addon",
+      "name": "Educare Results Emailer mPDF Addon",
+      "role": "Arabic/RTL PDFs",
+      "summary": "Adds mPDF rendering for Arabic and RTL result cards, plus PDF listing, download, and cleanup.",
+      "features": [
+        "Arabic and RTL PDF rendering",
+        "PDF listing and download",
+        "Cleanup tools for generated result files"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-mpdf.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-results-emailer-mpdf-addon",
+      "featured": false
+    },
+    {
+      "slug": "educare-role-manager",
+      "name": "Educare Role Manager",
+      "role": "Access control",
+      "summary": "Creates Educare-specific roles and capabilities so school admins, teachers, students, and staff see only the tools they should use.",
+      "features": [
+        "Educare roles and capabilities",
+        "School-staff access control",
+        "Safer separation of admin, teacher, student, and parent tools"
+      ],
+      "previewImage": "/assets/portfolio/plugin-educare-role-manager.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/educare-role-manager",
+      "featured": false
+    },
+    {
+      "slug": "hth-login",
+      "name": "HTH Login",
+      "role": "Branded school login",
+      "summary": "Branded login shortcode for school portals, with 2FA hand-off and Educare student landing.",
+      "features": [
+        "Branded school login shortcode",
+        "Works with WP 2FA, Loginizer, and Two-Factor",
+        "Sends Educare students to their profile landing"
+      ],
+      "previewImage": "/assets/portfolio/plugin-hth-login.svg",
+      "githubPath": "https://github.com/tedris94/plugins/tree/main/hth-login",
+      "featured": false
+    }
+  ]
+}

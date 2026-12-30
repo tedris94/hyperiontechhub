@@ -30,12 +30,12 @@ export default function Header() {
           </Link>
           
           {/* Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center space-x-4 lg:space-x-6">
             {header.navigation.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="transition-colors text-[#1B1C1E] hover:text-[#1A2BC2]"
+                className="transition-colors text-sm lg:text-base text-[#1B1C1E] hover:text-[#1A2BC2] whitespace-nowrap"
               >
                 {item.label}
               </Link>

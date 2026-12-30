@@ -6,12 +6,14 @@ import BackToTop from '@/components/BackToTop'
 import ClientLogoGarden from '@/components/ClientLogoGarden'
 import Partners from '@/components/Partners'
 import { getPortfolioCasesAsync } from '@/lib/portfolio'
+import WordPressPluginCards from '@/components/WordPressPluginCards'
+import { getWordPressPlugins } from '@/lib/wordpress-plugins'
 import { ArrowRight, ExternalLink } from 'lucide-react'
 
 export const metadata = {
   title: 'Portfolio | Hyperion Tech Hub',
   description:
-    'Named case studies — Bright Olivelight Schools, Haqqul Mubeen Islamic Schools, Model Islamic Education Foundation, Anas bn Malik Islamic Center (ICMS), and Fizam Table Water.',
+    'Named case studies and proprietary WordPress plugins — Educare, School Management Pro, school report cards, results email, and branded login.',
 }
 
 function industryLabel(industry: string) {
@@ -23,6 +25,7 @@ function industryLabel(industry: string) {
 
 export default async function PortfolioPage() {
   const items = await getPortfolioCasesAsync()
+  const plugins = getWordPressPlugins()
 
   return (
     <main className="min-h-screen pt-20">
@@ -108,6 +111,32 @@ export default async function PortfolioPage() {
                 </div>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="wordpress-plugins" className="py-20 bg-gray-50 scroll-mt-24">
+        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-wide text-[#1A2BC2] mb-2">
+              WordPress plugins
+            </p>
+            <h2 className="text-3xl text-[#1B1C1E] mb-4">Plugins we own, rebuilt, and still support</h2>
+            <p className="text-gray-600 leading-relaxed">
+              Lifetime Educare and School Management Pro licenses were purchased, then modified,
+              updated, extended, and restructured for live school portals. The add-ons below cover
+              report cards, imports, results delivery, roles, and branded login.
+            </p>
+          </div>
+          <WordPressPluginCards plugins={plugins} />
+          <div className="mt-8">
+            <Link
+              href="/wordpress"
+              className="inline-flex items-center text-[#1A2BC2] font-semibold"
+            >
+              Open the WordPress and plugins page
+              <ArrowRight className="ml-2 w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>

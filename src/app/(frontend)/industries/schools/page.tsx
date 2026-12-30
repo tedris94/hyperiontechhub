@@ -36,6 +36,7 @@ export default function SchoolsIndustryPage() {
               items={[
                 'Hyperion EduSuite — full school OS (fees, results, attendance, campus ops, and more)',
                 'Migration from existing WordPress / Educare stacks',
+                'Proprietary Educare, School Management Pro, and school plugin suite',
                 'Staff training at our Kubwa hub, on-site, or remote across Nigeria',
                 'Hyperion Care retainers after go-live',
               ]}
@@ -49,6 +50,20 @@ export default function SchoolsIndustryPage() {
         title="School case studies"
         subtitle="Live portals we still host and support — Bright Olivelight, Haqqul Mubeen, and Model Islamic Education Foundation."
       />
+
+      <section className="py-12 bg-gray-50 text-center">
+        <div className="container mx-auto px-4">
+          <p className="text-gray-600 mb-4">
+            See the WordPress plugins behind these school portals.
+          </p>
+          <Link
+            href="/wordpress"
+            className="inline-flex border-2 border-[#1A2BC2] text-[#1A2BC2] px-8 py-3 rounded-lg hover:bg-[#1A2BC2] hover:text-white"
+          >
+            WordPress and plugins
+          </Link>
+        </div>
+      </section>
 
       <section className="py-16 bg-white text-center">
         <div className="container mx-auto px-4">

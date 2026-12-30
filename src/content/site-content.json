@@ -22,6 +22,7 @@
       { "label": "SMEs", "href": "/industries/smes" },
       { "label": "Training", "href": "/training" },
       { "label": "Portfolio", "href": "/portfolio" },
+      { "label": "WordPress", "href": "/wordpress" },
       { "label": "Courses", "href": "/courses" },
       { "label": "Careers", "href": "/careers" }
     ],
@@ -90,6 +91,13 @@
           "icon": "BookOpen",
           "color": "bg-orange-50 text-orange-600",
           "href": "/courses"
+        },
+        {
+          "title": "WordPress and plugins",
+          "description": "Proprietary Educare, School Management Pro, report cards, results email, and branded school login.",
+          "icon": "Code2",
+          "color": "bg-purple-50 text-purple-600",
+          "href": "/wordpress"
         },
         {
           "title": "Custom software & web",
@@ -362,6 +370,11 @@
           "link": "/products/hyperion-care"
         },
         {
+          "title": "WordPress and plugins",
+          "description": "Educare, School Management Pro, report cards, and school login plugins",
+          "link": "/wordpress"
+        },
+        {
           "title": "Training & Courses",
           "description": "Corporate workshops and paid learning cohorts",
           "link": "/courses"
@@ -463,6 +476,7 @@
       "company": [
         { "label": "About Us", "href": "/about" },
         { "label": "Portfolio", "href": "/portfolio" },
+        { "label": "WordPress & plugins", "href": "/wordpress" },
         { "label": "Schools", "href": "/industries/schools" },
         { "label": "Mosques", "href": "/industries/mosques" },
         { "label": "SMEs", "href": "/industries/smes" },
@@ -471,6 +485,7 @@
       ],
       "services": [
         { "label": "EduSuite", "href": "/products/edusuite" },
+        { "label": "WordPress plugins", "href": "/wordpress" },
         { "label": "ICMS", "href": "/products/icms" },
         { "label": "SME Kit", "href": "/products/sme-kit" },
         { "label": "Hyperion Care", "href": "/products/hyperion-care" },
