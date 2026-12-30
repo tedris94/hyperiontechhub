@@ -18,13 +18,13 @@
       { "label": "Home", "href": "/" },
       { "label": "Products", "href": "/#products" },
       { "label": "Schools", "href": "/industries/schools" },
-      { "label": "Mosques", "href": "/industries/mosques" },
-      { "label": "SMEs", "href": "/industries/smes" },
-      { "label": "Training", "href": "/training" },
       { "label": "Portfolio", "href": "/portfolio" },
       { "label": "WordPress", "href": "/wordpress" },
+      { "label": "Careers", "href": "/careers" },
       { "label": "Courses", "href": "/courses" },
-      { "label": "Careers", "href": "/careers" }
+      { "label": "Training", "href": "/training" },
+      { "label": "Mosques", "href": "/industries/mosques" },
+      { "label": "SMEs", "href": "/industries/smes" }
     ],
     "cta": {
       "loginLabel": "Login",
